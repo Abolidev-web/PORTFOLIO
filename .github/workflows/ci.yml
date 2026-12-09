@@ -18,9 +18,10 @@ jobs:
   fullstack:
     name: Full-stack (typecheck · lint · unit · Next build)
     runs-on: ubuntu-latest
+    # Note: the `runner` context is not available in jobs.<id>.env; /tmp is ephemeral on ubuntu-latest.
     env:
-      DATABASE_PATH: ${{ runner.temp }}/syed-ci/portfolio.sqlite
-      UPLOAD_DIR: ${{ runner.temp }}/syed-ci/uploads
+      DATABASE_PATH: /tmp/syed-ci/portfolio.sqlite
+      UPLOAD_DIR: /tmp/syed-ci/uploads
       SESSION_SECRET: ci-only-build-secret-9f4d2c8a71b64e0f93c5a8d2e6b1407f
       IP_HASH_SALT: ci-only-ip-salt-2b7e15a84c6d490f8e1a3c5b7d9f2046
       NEXT_PUBLIC_SITE_URL: https://example.com

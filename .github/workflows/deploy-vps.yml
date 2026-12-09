@@ -23,7 +23,6 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: production
-      url: ${{ vars.PUBLIC_APP_URL || '' }}
     steps:
       - name: Validate SSH configuration
         env:
