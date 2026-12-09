@@ -1,0 +1,78 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  fullstack:
+    name: Full-stack (typecheck · lint · unit · Next build)
+    runs-on: ubuntu-latest
+    # Note: the `runner` context is not available in jobs.<id>.env; /tmp is ephemeral on ubuntu-latest.
+    env:
+      DATABASE_PATH: /tmp/syed-ci/portfolio.sqlite
+      UPLOAD_DIR: /tmp/syed-ci/uploads
+      SESSION_SECRET: ci-only-build-secret-9f4d2c8a71b64e0f93c5a8d2e6b1407f
+      IP_HASH_SALT: ci-only-ip-salt-2b7e15a84c6d490f8e1a3c5b7d9f2046
+      NEXT_PUBLIC_SITE_URL: https://example.com
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Unit & integration tests
+        run: npm test
+
+      - name: Production Next.js build (Node + SQLite + API + Admin)
+        run: npm run build
+
+  static-pages:
+    name: Static Pages export (FA + EN)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build & verify bilingual static trees under /PORTFOLIO
+        run: |
+          node scripts/build-pages.mjs --origin https://example.github.io --base-path /PORTFOLIO --site-dir _site
+          test -d src/app/api/admin
+          test -d "src/app/admin/(panel)"
+          test -f _site/index.html
+          test -f _site/en/index.html
+          test -f _site/404.html
+          test -f _site/.nojekyll
+          du -sh _site

@@ -1,0 +1,44 @@
+{
+  "name": "syed-abolfazl-portfolio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Bilingual portfolio, project-order platform, and secure admin panel for SYED ABOLFAZL.",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "dev": "npm run db:setup && next dev -H 0.0.0.0",
+    "build": "next build",
+    "build:pages": "node scripts/build-pages.mjs",
+    "start": "npm run db:setup && next start -H 0.0.0.0",
+    "db:setup": "tsx scripts/init-db.ts",
+    "admin:create": "tsx scripts/create-admin.ts",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "verify": "npm run typecheck && npm run test && npm run build"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.3.1",
+    "@fontsource-variable/vazirmatn": "^5.3.1",
+    "better-sqlite3": "^13.2.0",
+    "jose": "^6.3.1",
+    "lucide-react": "^1.89.0",
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "tsx": "^4.23.15",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.13",
+    "@types/node": "^22.18.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "eslint": "^9.39.0",
+    "eslint-config-next": "16.5.1",
+    "typescript": "^5.9.3",
+    "vitest": "3.2.4"
+  }
+}
