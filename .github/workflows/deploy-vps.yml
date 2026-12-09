@@ -1,0 +1,92 @@
+name: Deploy Full-Stack to VPS (manual)
+
+# GitHub Pages is static-only. Run this workflow manually to deploy the complete Node.js app
+# (SQLite orders, private uploads, tracking, Resend/Kavenegar and /admin) to a persistent VPS.
+# Required Actions secrets: VPS_HOST, VPS_USER, VPS_SSH_KEY, VPS_APP_DIR
+# Optional Actions vars:    VPS_PORT (default 22), VPS_PM2_NAME (default syed-portfolio), APP_PORT (default 3000)
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Git ref to deploy
+        required: true
+        default: main
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Build & reload Node.js app over SSH
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: ${{ vars.PUBLIC_APP_URL || '' }}
+    steps:
+      - name: Validate SSH configuration
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_APP_DIR: ${{ secrets.VPS_APP_DIR }}
+        run: |
+          if [ -z "$VPS_HOST" ] || [ -z "$VPS_USER" ] || [ -z "$VPS_SSH_KEY" ] || [ -z "$VPS_APP_DIR" ]; then
+            echo "::error::Set repository Actions secrets VPS_HOST, VPS_USER, VPS_SSH_KEY and VPS_APP_DIR first."
+            exit 1
+          fi
+
+      - name: Deploy & health-check on server
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_APP_DIR: ${{ secrets.VPS_APP_DIR }}
+          VPS_PORT: ${{ vars.VPS_PORT || '22' }}
+          VPS_PM2_NAME: ${{ vars.VPS_PM2_NAME || 'syed-portfolio' }}
+          APP_PORT: ${{ vars.APP_PORT || '3000' }}
+          DEPLOY_REF: ${{ inputs.ref }}
+        run: |
+          set -euo pipefail
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          trap 'shred -u ~/.ssh/deploy_key 2>/dev/null || rm -f ~/.ssh/deploy_key' EXIT
+          ssh-keyscan -p "$VPS_PORT" -H "$VPS_HOST" >> ~/.ssh/known_hosts 2>/dev/null
+
+          ssh -i ~/.ssh/deploy_key -p "$VPS_PORT" -o BatchMode=yes "$VPS_USER@$VPS_HOST" \
+            VPS_APP_DIR="$VPS_APP_DIR" VPS_PM2_NAME="$VPS_PM2_NAME" APP_PORT="$APP_PORT" DEPLOY_REF="$DEPLOY_REF" bash -se <<'REMOTE'
+          set -euo pipefail
+          cd "$VPS_APP_DIR"
+          test -f .env || { echo "Missing $VPS_APP_DIR/.env on server"; exit 1; }
+
+          # .env and data/ (SQLite + uploads) are untracked and preserved across releases.
+          git fetch origin "$DEPLOY_REF"
+          git checkout --detach FETCH_HEAD
+          npm ci
+          npm run build
+          npm run db:setup
+
+          if command -v pm2 >/dev/null 2>&1; then
+            if pm2 describe "$VPS_PM2_NAME" >/dev/null 2>&1; then
+              pm2 restart "$VPS_PM2_NAME" --update-env
+            else
+              pm2 start npm --name "$VPS_PM2_NAME" -- run start -- -p "$APP_PORT"
+            fi
+            pm2 save
+          else
+            echo "pm2 not found; install pm2 or adapt this step to systemd." >&2
+            exit 1
+          fi
+
+          for attempt in $(seq 1 20); do
+            if curl --fail --silent "http://127.0.0.1:${APP_PORT}/api/health" | grep -q '"ok":true'; then
+              echo "✓ Full-stack health check passed on port ${APP_PORT}"
+              exit 0
+            fi
+            sleep 2
+          done
+          pm2 logs "$VPS_PM2_NAME" --lines 60 --nostream >&2 || true
+          exit 1
+          REMOTE

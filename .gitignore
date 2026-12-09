@@ -1,0 +1,27 @@
+# dependencies
+/node_modules/
+
+# Next.js build output
+/.next/
+/out/
+/_site/
+
+# Runtime data, SQLite database and private uploads
+/data/
+!/data/.gitkeep
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Logs and test output
+*.log
+/coverage/
+/test-results/
+
+# Editors / OS
+.DS_Store
+*.pem
+*.tsbuildinfo
+next-env.d.ts

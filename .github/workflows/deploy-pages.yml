@@ -1,0 +1,123 @@
+name: Deploy GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build bilingual static site
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Read GitHub Pages origin & base path
+        id: pages
+        uses: actions/configure-pages@v6
+        with:
+          # We manage next.config.ts ourselves; only query Pages metadata (works with custom domains too).
+          static_site_generator: ""
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Export FA (/) and EN (/en/) static trees
+        env:
+          PAGES_ORIGIN: ${{ steps.pages.outputs.origin }}
+          PAGES_BASE_PATH: ${{ steps.pages.outputs.base_path }}
+        run: |
+          echo "Pages origin: ${PAGES_ORIGIN} | base path: '${PAGES_BASE_PATH}'"
+          node scripts/build-pages.mjs --origin "$PAGES_ORIGIN" --base-path "$PAGES_BASE_PATH" --site-dir _site
+          test -d src/app/api/admin
+          test -d "src/app/admin/(panel)"
+          du -sh _site
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  deploy:
+    name: Publish to GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      page_url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
+
+  verify-live:
+    name: Verify live public URL over HTTPS
+    needs: deploy
+    runs-on: ubuntu-latest
+    steps:
+      - name: Smoke-test deployed FA & EN pages, assets, search index and SEO files
+        env:
+          DEPLOYED_URL: ${{ needs.deploy.outputs.page_url }}
+          REPO_NAME: ${{ github.event.repository.name }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          set -euo pipefail
+          BASE="${DEPLOYED_URL:-https://${OWNER}.github.io/${REPO_NAME}/}"
+          BASE="${BASE%/}/"
+          echo "Verifying live deployment: ${BASE}"
+
+          fetch_ok() {
+            local rel="$1" marker="$2"
+            local out="${RUNNER_TEMP}/live-check.out"
+            curl --fail --silent --show-error --location \
+              --retry 15 --retry-delay 5 --retry-all-errors --connect-timeout 10 --max-time 40 \
+              -H 'Cache-Control: no-cache' \
+              "${BASE}${rel}" -o "$out"
+            if ! grep -qF -- "$marker" "$out"; then
+              echo "::error::Expected marker '${marker}' not found at ${BASE}${rel}"
+              head -c 600 "$out" || true
+              exit 1
+            fi
+            echo "  ✓ ${BASE}${rel}"
+          }
+
+          fetch_ok "" 'id="main-content"'
+          fetch_ok "" 'lang="fa"'
+          fetch_ok "en/" 'lang="en"'
+          fetch_ok "en/" 'id="main-content"'
+          fetch_ok "work/" 'id="main-content"'
+          fetch_ok "en/work/" 'id="main-content"'
+          fetch_ok "work/aurvana-commerce-concept/" 'case-study'
+          fetch_ok "en/work/aurvana-commerce-concept/" 'case-study'
+          fetch_ok "blog/website-brief-checklist/" 'article-page'
+          fetch_ok "search-index.json" '"entries"'
+          fetch_ok "syed-abolfazl.vcf" 'BEGIN:VCARD'
+          fetch_ok "robots.txt" 'Sitemap:'
+          fetch_ok "sitemap.xml" '<urlset'
+          for asset in opengraph-image.png manifest.webmanifest en/search-index.json; do
+            curl --fail --silent --show-error --location \
+              --retry 15 --retry-delay 5 --retry-all-errors --connect-timeout 10 --max-time 40 \
+              -H 'Cache-Control: no-cache' \
+              "${BASE}${asset}" -o /dev/null
+            echo "  ✓ ${BASE}${asset}"
+          done
+
+          echo "✓ Live GitHub Pages site verified: ${BASE} (EN: ${BASE}en/)"
