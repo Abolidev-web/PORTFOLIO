@@ -89,6 +89,7 @@ function assertTree(targetDir, locale, treeBase) {
     "robots.txt",
     "sitemap.xml",
     "manifest.webmanifest",
+    "opengraph-image",
     path.join("work", "index.html"),
     path.join("blog", "index.html"),
     path.join("track", "index.html"),

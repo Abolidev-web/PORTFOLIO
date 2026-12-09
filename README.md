@@ -24,7 +24,7 @@
 | ورکفلو | تریگر | کار |
 |---|---|---|
 | `ci.yml` | Push روی `main`، Pull Request به `main`، دستی | دو جاب موازی: **Full-stack** (`typecheck` + `lint` + ۲۰ تست Vitest + `next build` با دیتابیس موقت) و **Static Pages export** (ساخت و راستی‌آزمایی هر دو درخت FA و EN زیر `/PORTFOLIO`) |
-| `deploy-pages.yml` | Push روی `main` + `workflow_dispatch` | خواندن `origin` و `base_path` از `actions/configure-pages` (سازگار با دامنه اختصاصی یا Fork)، ساخت `_site/` (فارسی) و `_site/en/` (انگلیسی) همراه `.nojekyll`، آپلود آرتیفکت و انتشار روی `github-pages`، سپس **Smoke test زنده HTTPS** روی صفحات FA/EN، مطالعه موردی، مقاله، `search-index.json`، `vCard`، `robots.txt`، `sitemap.xml` و `opengraph-image.png` |
+| `deploy-pages.yml` | Push روی `main` + `workflow_dispatch` | خواندن `origin` و `base_path` از `actions/configure-pages` (سازگار با دامنه اختصاصی یا Fork)، ساخت `_site/` (فارسی) و `_site/en/` (انگلیسی) همراه `.nojekyll`، آپلود آرتیفکت و انتشار روی `github-pages`، سپس **Smoke test زنده HTTPS** روی صفحات FA/EN، مطالعه موردی، مقاله، `search-index.json`، `vCard`، `robots.txt`، `sitemap.xml` و نشانی واقعی `og:image` |
 | `deploy-vps.yml` | فقط `workflow_dispatch` (محیط `production`) | استقرار نسخه کامل Node.js روی VPS با SSH: `npm ci`، `next build`، `db:setup`، ری‌استارت PM2 و بررسی `/api/health`؛ `.env` و `data/` روی سرور دست‌نخورده باقی می‌مانند |
 
 ### ساخت محلی نسخه Pages

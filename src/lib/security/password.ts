@@ -26,9 +26,12 @@ export async function verifyPassword(password: string, encoded: string) {
   const p = Number(pText);
   if (N !== PARAMS.N || r !== PARAMS.r || p !== PARAMS.p) return false;
   try {
+    // Node's base64url decoder is lenient about non-canonical trailing bits; enforce exact round-trip encoding.
+    const salt = Buffer.from(saltText, "base64url");
     const expected = Buffer.from(hashText, "base64url");
-    if (expected.length !== KEY_LENGTH) return false;
-    const actual = await scrypt(password, Buffer.from(saltText, "base64url"), KEY_LENGTH, PARAMS);
+    if (salt.length !== 16 || salt.toString("base64url") !== saltText) return false;
+    if (expected.length !== KEY_LENGTH || expected.toString("base64url") !== hashText) return false;
+    const actual = await scrypt(password, salt, KEY_LENGTH, PARAMS);
     return timingSafeEqual(actual, expected);
   } catch {
     return false;
