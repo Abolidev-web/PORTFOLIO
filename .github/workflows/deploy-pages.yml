@@ -85,22 +85,24 @@ jobs:
           echo "Verifying live deployment: ${BASE}"
 
           fetch_ok() {
-            local rel="$1" marker="$2"
-            local out="${RUNNER_TEMP}/live-check.out"
-            curl --fail --silent --show-error --location \
-              --retry 15 --retry-delay 5 --retry-all-errors --connect-timeout 10 --max-time 40 \
+            local rel="$1" marker="$2" out="${3:-${RUNNER_TEMP}/live-check.out}"
+            local code
+            code=$(curl --fail --silent --show-error --location \
+              --retry 20 --retry-delay 6 --retry-all-errors --connect-timeout 10 --max-time 40 \
               -H 'Cache-Control: no-cache' \
-              "${BASE}${rel}" -o "$out"
+              -w '%{http_code}' \
+              "${BASE}${rel}" -o "$out")
             if ! grep -qF -- "$marker" "$out"; then
               echo "::error::Expected marker '${marker}' not found at ${BASE}${rel}"
               head -c 600 "$out" || true
               exit 1
             fi
-            echo "  ✓ ${BASE}${rel}"
+            echo "  ✓ [${code}] ${BASE}${rel}"
           }
 
-          fetch_ok "" 'id="main-content"'
-          fetch_ok "" 'lang="fa"'
+          HOME_HTML="${RUNNER_TEMP}/live-home-fa.html"
+          fetch_ok "" 'id="main-content"' "$HOME_HTML"
+          fetch_ok "" 'lang="fa"' "$HOME_HTML"
           fetch_ok "en/" 'lang="en"'
           fetch_ok "en/" 'id="main-content"'
           fetch_ok "work/" 'id="main-content"'
@@ -112,12 +114,27 @@ jobs:
           fetch_ok "syed-abolfazl.vcf" 'BEGIN:VCARD'
           fetch_ok "robots.txt" 'Sitemap:'
           fetch_ok "sitemap.xml" '<urlset'
-          for asset in opengraph-image.png manifest.webmanifest en/search-index.json; do
+
+          # Next.js emits metadata images as opengraph-image?<content-hash>; read the real URL from og:image.
+          OG_URL=$(grep -o 'property="og:image" content="[^"]*"' "$HOME_HTML" | sed -E 's/.*content="([^"]*)".*/\1/' | head -1)
+          if [ -z "$OG_URL" ]; then
+            echo "::error::og:image meta tag not found on ${BASE}"
+            exit 1
+          fi
+          for url in "$OG_URL" "${BASE}manifest.webmanifest" "${BASE}en/search-index.json"; do
             curl --fail --silent --show-error --location \
-              --retry 15 --retry-delay 5 --retry-all-errors --connect-timeout 10 --max-time 40 \
+              --retry 20 --retry-delay 6 --retry-all-errors --connect-timeout 10 --max-time 40 \
               -H 'Cache-Control: no-cache' \
-              "${BASE}${asset}" -o /dev/null
-            echo "  ✓ ${BASE}${asset}"
+              "$url" -o /dev/null
+            echo "  ✓ [200] ${url}"
           done
+
+          {
+            echo "### ✓ GitHub Pages is live"
+            echo "- فارسی: ${BASE}"
+            echo "- English: ${BASE}en/"
+            echo "- Commit: \`${GITHUB_SHA}\`"
+            echo "- Verified over HTTPS: FA & EN home, work, case studies, blog article, search-index.json, vCard, robots.txt, sitemap.xml, og:image, manifest."
+          } >> "$GITHUB_STEP_SUMMARY"
 
           echo "✓ Live GitHub Pages site verified: ${BASE} (EN: ${BASE}en/)"
