@@ -48,7 +48,7 @@ node scripts/build-pages.mjs --origin https://syedabolfazl.com --base-path "" --
 ۲. یک کلید SSH مخصوص Deploy بسازید و کلید عمومی را به `~/.ssh/authorized_keys` کاربر سرور اضافه کنید.
 ۳. در **GitHub → Settings → Secrets and variables → Actions** این Secretها را ثبت کنید (هرگز در Issue، کامیت یا چت قرار ندهید):
    - `VPS_HOST`، `VPS_USER`، `VPS_SSH_KEY` (کلید خصوصی)، `VPS_APP_DIR` (مسیر clone روی سرور)
-   - Variableهای اختیاری: `VPS_PORT` (پیش‌فرض `22`)، `VPS_PM2_NAME` (پیش‌فرض `syed-portfolio`)، `APP_PORT` (پیش‌فرض `3000`)، `PUBLIC_APP_URL`
+   - Variableهای اختیاری: `VPS_PORT` (پیش‌فرض `22`)، `VPS_PM2_NAME` (پیش‌فرض `syed-portfolio`)، `APP_PORT` (پیش‌فرض `3000`)
 ۴. از تب **Actions → Deploy Full-Stack to VPS (manual) → Run workflow** استقرار را اجرا کنید. محیط `production` می‌تواند تأیید دستی (Required reviewers) هم داشته باشد.
 
 ---
