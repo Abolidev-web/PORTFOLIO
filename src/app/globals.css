@@ -491,8 +491,11 @@ kbd {
   height: 100%;
   background: linear-gradient(90deg, #176bff, #42b6ff);
   box-shadow: 0 0 12px #42b6ff;
-  transition: width 0.08s linear;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.08s linear;
 }
+[dir="rtl"] .scroll-progress span { transform-origin: right; }
 .site-header-wrap {
   position: fixed;
   z-index: 80;

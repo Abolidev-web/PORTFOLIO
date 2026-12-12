@@ -2,8 +2,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpLeft, ArrowUpRight } from "lucide-react";
 import { SampleBadge } from "@/components/ui/sample-badge";
-import type { Locale, Project } from "@/lib/db/types";
+import type { ProjectSummary } from "@/lib/project-summary";
+import type { Locale } from "@/lib/db/types";
 import { dictionaries, type DictionaryKey } from "@/lib/i18n/dictionaries";
+import { cardPreview } from "@/lib/card-preview";
 import { assetPath } from "@/lib/paths";
 import { cx, formatNumber } from "@/lib/utils";
 
@@ -13,7 +15,7 @@ export function ProjectCard({
   index = 0,
   priority = false,
 }: {
-  project: Project;
+  project: ProjectSummary;
   locale: Locale;
   index?: number;
   priority?: boolean;
@@ -30,7 +32,7 @@ export function ProjectCard({
       <Link href={`/work/${project.slug}`} className="project-media" aria-label={`${t("action.caseStudy")}: ${project.title[locale]}`}>
         {project.imageUrl ? (
           <Image
-            src={assetPath(project.imageUrl)}
+            src={assetPath(cardPreview(project.imageUrl))}
             alt={`${project.title[locale]} — ${t("common.concept")}`}
             fill
             priority={priority}

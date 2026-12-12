@@ -4,6 +4,7 @@ import { ArrowUpLeft, ArrowUpRight, Clock3 } from "lucide-react";
 import { SampleBadge } from "@/components/ui/sample-badge";
 import type { Locale, Post } from "@/lib/db/types";
 import { dictionaries, type DictionaryKey } from "@/lib/i18n/dictionaries";
+import { cardPreview } from "@/lib/card-preview";
 import { assetPath } from "@/lib/paths";
 import { formatDate, formatNumber } from "@/lib/utils";
 
@@ -14,7 +15,7 @@ export function PostCard({ post, locale, priority = false }: { post: Post; local
     <article className="post-card" data-reveal>
       <Link href={`/blog/${post.slug}`} className="post-media" tabIndex={-1} aria-hidden="true">
         {post.coverUrl ? (
-          <Image src={assetPath(post.coverUrl)} alt="" fill priority={priority} sizes="(max-width: 800px) 100vw, 390px" className="post-image" />
+          <Image src={assetPath(cardPreview(post.coverUrl))} alt="" fill priority={priority} sizes="(max-width: 800px) 100vw, 390px" className="post-image" />
         ) : (
           <div className="post-media-fallback">SYED / NOTES</div>
         )}
