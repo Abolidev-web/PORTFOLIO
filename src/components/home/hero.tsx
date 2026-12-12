@@ -91,20 +91,22 @@ export function Hero({ settings, locale, serviceCount }: { settings: SiteSetting
               </div>
 
               {settings.portraitUrl ? (
-                <div className="portrait-stage">
-                  <Image
-                    src={assetPath(settings.portraitUrl)}
-                    alt={t("hero.photoAlt")}
-                    fill
-                    priority
-                    sizes="(max-width: 900px) 90vw, 520px"
-                    className="portrait-image"
-                  />
+                <>
+                  <div className="portrait-stage">
+                    <Image
+                      src={assetPath(settings.portraitUrl)}
+                      alt={t("hero.photoAlt")}
+                      fill
+                      priority
+                      sizes="(max-width: 900px) 90vw, 520px"
+                      className="portrait-image"
+                    />
+                  </div>
                   <div className="portrait-caption">
                     <span className="mono" dir="ltr">SYED ABOLFAZL</span>
                     <strong>{fa ? settings.roleFa : settings.roleEn}</strong>
                   </div>
-                </div>
+                </>
               ) : (
                 <div className="monogram-stage">
                   <div className="monogram-grid" aria-hidden="true" />
