@@ -148,6 +148,7 @@ export function SettingsManager({
           <div className="admin-editor-grid">
             <SettingInput name="email" label="ایمیل عمومی" value={form.email} update={update} error={errors.email} ltr placeholder="hello@yourdomain.com" />
             <SettingInput name="phone" label="تلفن / واتس‌اپ عمومی" value={form.phone} update={update} error={errors.phone} ltr placeholder="+98…" />
+            <SettingInput name="rubikaId" label="آیدی روبیکا (بدون @)" value={form.rubikaId} update={update} error={errors.rubikaId} ltr full placeholder="username" />
             <SettingInput name="locationFa" label="شیوه / محل همکاری فارسی" value={form.locationFa} update={update} error={errors.locationFa} />
             <SettingInput name="locationEn" label="شیوه / محل همکاری انگلیسی" value={form.locationEn} update={update} error={errors.locationEn} ltr />
             <SettingInput name="responseTimeFa" label="توضیح پاسخ‌گویی فارسی" value={form.responseTimeFa} update={update} error={errors.responseTimeFa} />

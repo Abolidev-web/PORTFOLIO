@@ -9,11 +9,13 @@ import {
   Globe2,
   Mail,
   MapPin,
+  MessageCircleMore,
   Phone,
   Radar,
   ShieldCheck,
 } from "lucide-react";
 import { OrderForm } from "@/components/home/order-form";
+import { PreconnectLink } from "@/components/ui/preconnect-link";
 import { SocialIcon, type SocialNetwork } from "@/components/ui/social-icon";
 import { SectionHeading } from "@/components/ui/section-heading";
 import type { Locale, PackagePlan, Service, SiteSettings } from "@/lib/db/types";
@@ -56,7 +58,7 @@ export function ContactOrderSection({
       <div className="container">
         <SectionHeading eyebrow={t("contact.eyebrow")} title={t("contact.title")} description={t("contact.description")} />
         <div className="contact-layout">
-          <aside className="contact-aside" data-reveal>
+          <aside className="contact-aside">
             <div className="contact-card">
               <div className="contact-card-head">
                 <h3>{t("contact.directTitle")}</h3>
@@ -64,11 +66,18 @@ export function ContactOrderSection({
               </div>
               <div className="contact-channels">
                 {settings.phone ? (
-                  <a href={`tel:${settings.phone}`} className="contact-channel contact-phone">
+                  <a href={`tel:${settings.phone}`} className="contact-channel contact-direct">
                     <span><Phone size={18} /></span>
                     <div><small>{t("contact.phone")}</small><strong dir="ltr">{settings.phone.replace(/^(\+98)(9\d{2})(\d{3})(\d{4})$/, "$1 $2 $3 $4")}</strong></div>
                     <Arrow size={15} />
                   </a>
+                ) : null}
+                {settings.rubikaId ? (
+                  <PreconnectLink href={`https://rubika.ir/${settings.rubikaId}`} className="contact-channel contact-direct" rel="noopener noreferrer">
+                    <span><MessageCircleMore size={18} /></span>
+                    <div><small>{t("contact.rubika")}</small><strong dir="ltr">{`@${settings.rubikaId}`}</strong></div>
+                    <Arrow size={15} />
+                  </PreconnectLink>
                 ) : null}
                 {settings.email ? (
                   <a href={`mailto:${settings.email}`} className="contact-channel">
@@ -87,7 +96,7 @@ export function ContactOrderSection({
                 </div>
               </div>
 
-              {!settings.email && !settings.phone && (
+              {!settings.email && !settings.phone && !settings.rubikaId && (
                 <p className="contact-unconfigured">{t("contact.emptyDirect")}</p>
               )}
 
@@ -112,7 +121,7 @@ export function ContactOrderSection({
               </div>
             </div>
 
-            <div className="after-submit-card">
+            <div className="after-submit-card" data-reveal>
               <h3>{t("contact.whatHappens")}</h3>
               <ol>
                 {assurances.map(({ icon: Icon, text }, index) => (

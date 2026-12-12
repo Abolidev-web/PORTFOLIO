@@ -165,6 +165,7 @@ export interface SiteSettings {
   portraitUrl: string;
   email: string;
   phone: string;
+  rubikaId: string;
   locationFa: string;
   locationEn: string;
   responseTimeFa: string;

@@ -38,6 +38,7 @@ export default function AdminDashboardPage() {
   const stats = getOrderStats();
   const recent = listOrders({ limit: 6 });
   const settings = getSettings();
+  const hasDirectContact = Boolean(settings.email || settings.phone || settings.rubikaId);
   const notifications = notificationConfiguration();
   const db = getDb();
   const sampleProjects = (db.prepare("SELECT COUNT(*) AS c FROM projects WHERE is_sample = 1").get() as { c: number }).c;
@@ -96,8 +97,8 @@ export default function AdminDashboardPage() {
               <Link href="/admin/settings">{settings.portraitUrl ? "تغییر عکس" : "بارگذاری"}</Link>
             </div>
             <div>
-              <span className={settings.email || settings.phone ? "ready" : "pending"}><Settings size={16} /></span>
-              <div><strong>راه تماس عمومی</strong><small>{settings.email || settings.phone ? "حداقل یک راه تماس مستقیم تنظیم شده" : "ایمیل و تلفن عمومی هنوز خالی است"}</small></div>
+              <span className={hasDirectContact ? "ready" : "pending"}><Settings size={16} /></span>
+              <div><strong>راه تماس عمومی</strong><small>{hasDirectContact ? "حداقل یک راه تماس مستقیم تنظیم شده" : "هنوز راه تماس مستقیمی ثبت نشده است"}</small></div>
               <Link href="/admin/settings">تنظیمات</Link>
             </div>
           </div>
