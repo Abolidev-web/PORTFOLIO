@@ -43,7 +43,7 @@ export function Hero({ settings, locale, serviceCount }: { settings: SiteSetting
       <div className="hero-glow hero-glow-two" aria-hidden="true" />
       <div className="container hero-container">
         <div className="hero-layout">
-          <div className="hero-copy" data-reveal>
+          <div className="hero-copy">
             <div className="availability-pill">
               <span className="status-dot" aria-hidden="true" />
               <span>{fa ? settings.availabilityFa : settings.availabilityEn}</span>
@@ -80,7 +80,7 @@ export function Hero({ settings, locale, serviceCount }: { settings: SiteSetting
             </dl>
           </div>
 
-          <div className="hero-visual" data-reveal>
+          <div className="hero-visual">
             <div className="hero-visual-orbit orbit-one" aria-hidden="true" />
             <div className="hero-visual-orbit orbit-two" aria-hidden="true" />
             <div className="hero-stage">

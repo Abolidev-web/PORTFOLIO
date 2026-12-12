@@ -11,6 +11,7 @@ import { ServicesSection } from "@/components/home/services";
 import { SkillsSection } from "@/components/home/skills";
 import { TestimonialsSection } from "@/components/home/testimonials";
 import { SectionHeading } from "@/components/ui/section-heading";
+import { projectSummary } from "@/lib/project-summary";
 import { PortfolioExplorer } from "@/components/work/portfolio-explorer";
 import { getHomeData } from "@/lib/db/repositories";
 import { dictionaries, type DictionaryKey } from "@/lib/i18n/dictionaries";
@@ -55,7 +56,7 @@ export default async function HomePage() {
               </Link>
             }
           />
-          <PortfolioExplorer projects={data.projects} />
+          <PortfolioExplorer projects={data.projects.map(projectSummary)} />
         </div>
       </section>
 

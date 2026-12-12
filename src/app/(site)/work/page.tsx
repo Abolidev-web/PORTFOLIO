@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { FlaskConical, Layers3 } from "lucide-react";
 import { InnerHero } from "@/components/layout/inner-hero";
+import { projectSummary } from "@/lib/project-summary";
 import { PortfolioExplorer } from "@/components/work/portfolio-explorer";
 import { listProjects } from "@/lib/db/repositories";
 import { dictionaries, type DictionaryKey } from "@/lib/i18n/dictionaries";
@@ -38,7 +39,7 @@ export default async function WorkPage() {
         }
       />
       <section className="section section-tight-top">
-        <div className="container"><PortfolioExplorer projects={projects} /></div>
+        <div className="container"><PortfolioExplorer projects={projects.map(projectSummary)} prioritizeFirst /></div>
       </section>
     </>
   );

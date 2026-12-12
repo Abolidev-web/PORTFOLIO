@@ -178,20 +178,16 @@ export function AppProvider({
         )
       : null;
 
+    const bound = new WeakSet<HTMLElement>();
     const register = (node: HTMLElement) => {
-      if (node.dataset.revealBound === "true") return;
-      node.dataset.revealBound = "true";
+      if (bound.has(node) || node.classList.contains("is-visible")) return;
+      bound.add(node);
       if (!observer) {
         node.classList.add("is-visible");
         return;
       }
       node.classList.add("reveal-ready");
-      const rect = node.getBoundingClientRect();
-      if (rect.top < window.innerHeight * 0.94 && rect.bottom > 0) {
-        requestAnimationFrame(() => node.classList.add("is-visible"));
-      } else {
-        observer.observe(node);
-      }
+      observer.observe(node);
     };
 
     const scan = (root: ParentNode) => {

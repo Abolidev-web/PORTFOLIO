@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -33,14 +33,14 @@ export function SiteHeader() {
   const { t, locale, theme, toggleLocale, toggleTheme, setSearchOpen } = useApp();
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [progress, setProgress] = useState(0);
+  const progress = useRef<HTMLSpanElement>(null);
   const pathname = usePathname();
 
   useEffect(() => {
     const onScroll = () => {
       const max = document.documentElement.scrollHeight - window.innerHeight;
       setScrolled(window.scrollY > 24);
-      setProgress(max > 0 ? Math.min(100, (window.scrollY / max) * 100) : 0);
+      if (progress.current) progress.current.style.transform = `scaleX(${max > 0 ? Math.max(0, Math.min(1, window.scrollY / max)) : 0})`;
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -66,7 +66,7 @@ export function SiteHeader() {
   return (
     <>
       <div className="scroll-progress" aria-hidden="true">
-        <span style={{ width: `${progress}%` }} />
+        <span ref={progress} />
       </div>
       <header className={cx("site-header-wrap", scrolled && "is-scrolled")}>
         <div className="site-header container">

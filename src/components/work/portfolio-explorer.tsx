@@ -4,11 +4,11 @@ import { useMemo, useState } from "react";
 import { LayoutGrid } from "lucide-react";
 import { ProjectCard } from "@/components/cards/project-card";
 import { useApp } from "@/components/providers/app-provider";
-import type { Project } from "@/lib/db/types";
+import type { ProjectSummary } from "@/lib/project-summary";
 import { categorySlugs, type DictionaryKey } from "@/lib/i18n/dictionaries";
 import { cx, formatNumber } from "@/lib/utils";
 
-export function PortfolioExplorer({ projects }: { projects: Project[] }) {
+export function PortfolioExplorer({ projects, prioritizeFirst = false }: { projects: ProjectSummary[]; prioritizeFirst?: boolean }) {
   const { locale, t } = useApp();
   const [category, setCategory] = useState("all");
   const available = useMemo(
@@ -48,7 +48,7 @@ export function PortfolioExplorer({ projects }: { projects: Project[] }) {
       {filtered.length ? (
         <div className="projects-grid">
           {filtered.map((project, index) => (
-            <ProjectCard key={project.id} project={project} locale={locale} index={index} priority={index < 2} />
+            <ProjectCard key={project.id} project={project} locale={locale} index={index} priority={prioritizeFirst && index === 0} />
           ))}
         </div>
       ) : (
