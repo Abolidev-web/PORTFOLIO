@@ -63,17 +63,17 @@ export function ContactOrderSection({
                 <span className="status-dot" />
               </div>
               <div className="contact-channels">
+                {settings.phone ? (
+                  <a href={`tel:${settings.phone}`} className="contact-channel contact-phone">
+                    <span><Phone size={18} /></span>
+                    <div><small>{t("contact.phone")}</small><strong dir="ltr">{settings.phone.replace(/^(\+98)(9\d{2})(\d{3})(\d{4})$/, "$1 $2 $3 $4")}</strong></div>
+                    <Arrow size={15} />
+                  </a>
+                ) : null}
                 {settings.email ? (
                   <a href={`mailto:${settings.email}`} className="contact-channel">
                     <span><Mail size={18} /></span>
                     <div><small>{t("contact.email")}</small><strong dir="ltr">{settings.email}</strong></div>
-                    <Arrow size={15} />
-                  </a>
-                ) : null}
-                {settings.phone ? (
-                  <a href={`tel:${settings.phone}`} className="contact-channel">
-                    <span><Phone size={18} /></span>
-                    <div><small>{t("contact.phone")}</small><strong dir="ltr">{settings.phone}</strong></div>
                     <Arrow size={15} />
                   </a>
                 ) : null}
