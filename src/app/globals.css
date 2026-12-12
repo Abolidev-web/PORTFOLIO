@@ -1590,9 +1590,11 @@ kbd {
 .contact-channel > div { display: flex; flex: 1; min-width: 0; flex-direction: column; }
 .contact-channel small { color: var(--subtle); font-size: 10px; }
 .contact-channel strong { overflow-wrap: anywhere; font-size: 12px; font-weight: 600; }
-.contact-channel.contact-phone { border-color: var(--line-strong); background: var(--electric-soft); }
-.contact-phone small { color: var(--text-soft); font-size: 12px; }
-.contact-phone strong { font-size: 18px; font-variant-numeric: tabular-nums; }
+a[href^="tel:"], .contact-direct { touch-action: manipulation; -webkit-tap-highlight-color: var(--neon-soft); }
+.contact-channel.contact-direct { border-color: var(--line-strong); background: var(--electric-soft); }
+.contact-channel.contact-direct:active { border-color: var(--neon); background: var(--neon-soft); }
+.contact-direct small { color: var(--text-soft); font-size: 12px; }
+.contact-direct strong { align-self: flex-start; font-size: clamp(15px, 4.75vw, 18px); font-variant-numeric: tabular-nums; }
 .contact-channel > svg:last-child { color: var(--subtle); }
 .contact-unconfigured { margin-top: 14px; padding: 11px 12px; border: 1px dashed var(--line-strong); border-radius: 10px; color: var(--muted); background: var(--neon-soft); font-size: 11px; line-height: 1.8; }
 .contact-quick-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }

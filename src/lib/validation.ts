@@ -190,6 +190,7 @@ const settingsShape: Record<keyof typeof defaultSettings, z.ZodType<string>> = {
   portraitUrl: z.string().trim().max(300).refine((v) => v === "" || isSafeMediaPath(v), "Upload an image or choose local media."),
   email: z.union([z.literal(""), z.string().trim().toLowerCase().email().max(160)]),
   phone: cleanSingleLine(32).refine((v) => v === "" || /^[+()0-9\s-]{7,32}$/.test(toEnglishDigits(v)), "Invalid phone number."),
+  rubikaId: cleanSingleLine(64).regex(/^[A-Za-z0-9_]*$/, "آیدی روبیکا را بدون @ یا لینک وارد کنید."),
   locationFa: cleanSingleLine(160),
   locationEn: cleanSingleLine(160),
   responseTimeFa: cleanSingleLine(160),

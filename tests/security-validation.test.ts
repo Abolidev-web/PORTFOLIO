@@ -41,6 +41,14 @@ describe("input, CSRF and file-signature security", () => {
     expect(settingsSchema.safeParse({ ...defaultSettings, brandName: "SYED\u0000" }).success).toBe(false);
   });
 
+  it("accepts a plain Rubika ID or an empty value, not a URL or path", () => {
+    const parse = (rubikaId: string) => settingsSchema.safeParse({ ...defaultSettings, rubikaId });
+    expect(parse("Example_1").success).toBe(true);
+    expect(parse("").success).toBe(true);
+    expect(parse("https://example.com/user").success).toBe(false);
+    expect(parse("../user").success).toBe(false);
+  });
+
   it("checks magic bytes instead of trusting extension or MIME", async () => {
     const png = Buffer.concat([
       Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
