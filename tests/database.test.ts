@@ -50,6 +50,42 @@ describe("relational database and repositories", () => {
     expect(serializeContent("projects", db)).toHaveLength(0);
   });
 
+  it("updates the original sample prices once without recreating deleted plans", () => {
+    const prices = () => getHomeData(db).packages.map((plan) => plan.price);
+    const defaults = prices().slice(0, 2);
+    expect(defaults).toEqual([
+      { fa: "از ۱۰ میلیون", en: "From 10M" },
+      { fa: "از ۲۰ میلیون", en: "From 20M" },
+    ]);
+
+    db.exec(`
+      UPDATE settings SET value = '1' WHERE key = '__seed_version';
+      UPDATE packages SET price_fa = 'از ۱۸ میلیون', price_en = 'From 18M' WHERE slug = 'launch';
+      UPDATE packages SET price_fa = 'از ۳۵ میلیون', price_en = 'From 35M' WHERE slug = 'signature';
+      DELETE FROM packages WHERE slug = 'bespoke';
+    `);
+    closeDatabase(dbPath);
+    db = getDb(dbPath);
+    expect(prices()).toEqual(defaults);
+
+    db.exec("UPDATE packages SET price_fa = 'از ۱۸ میلیون', price_en = 'From 18M' WHERE slug = 'launch'");
+    closeDatabase(dbPath);
+    db = getDb(dbPath);
+    expect(prices()[0].en).toBe("From 18M");
+  });
+
+  it("leaves custom and non-sample prices alone when upgrading", () => {
+    db.exec(`
+      UPDATE settings SET value = '1' WHERE key = '__seed_version';
+      UPDATE packages SET price_fa = 'توافقی', price_en = 'From 18M' WHERE slug = 'launch';
+      UPDATE packages SET price_fa = 'از ۳۵ میلیون', price_en = 'From 35M', is_sample = 0 WHERE slug = 'signature';
+    `);
+    const before = getHomeData(db).packages;
+    closeDatabase(dbPath);
+    db = getDb(dbPath);
+    expect(getHomeData(db).packages).toEqual(before);
+  });
+
   it("persists settings without overwriting on reopen", () => {
     updateSettings({ email: "owner@example.com", portraitUrl: "/api/media/pub-123.png" }, db);
     closeDatabase(dbPath);

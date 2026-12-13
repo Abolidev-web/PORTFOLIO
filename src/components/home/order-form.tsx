@@ -60,9 +60,7 @@ export function OrderForm({
   const [projectType, setProjectType] = useState(
     serviceParam === "other" || services.some((item) => item.slug === serviceParam) ? serviceParam : "",
   );
-  const [packageSlug, setPackageSlug] = useState(
-    packages.some((item) => item.slug === packageParam) ? packageParam : "",
-  );
+  const linkedPackage = packages.some((item) => item.slug === packageParam) ? packageParam : "";
   const [budget, setBudget] = useState("");
   const [timeline, setTimeline] = useState("flexible");
   const [description, setDescription] = useState("");
@@ -168,7 +166,6 @@ export function OrderForm({
       body.set("phone", phone.trim());
       body.set("company", company.trim());
       body.set("projectType", projectType);
-      body.set("packageSlug", packageSlug);
       body.set("budget", budget);
       body.set("timeline", timeline);
       body.set("description", description.trim());
@@ -231,7 +228,6 @@ export function OrderForm({
     setPhone("");
     setCompany("");
     setProjectType(initialService || "");
-    setPackageSlug(initialPackage || "");
     setBudget("");
     setTimeline("flexible");
     setDescription("");
@@ -320,7 +316,8 @@ export function OrderForm({
             </select>
           </FormField>
           <FormField label={t("form.package")} name="packageSlug" optional error={errors.packageSlug}>
-            <select id="field-packageSlug" name="packageSlug" value={packageSlug} onChange={(e) => setPackageSlug(e.target.value)}>
+            {/* A pricing link changes the query without remounting the rest of the form. */}
+            <select key={linkedPackage} id="field-packageSlug" name="packageSlug" defaultValue={linkedPackage}>
               <option value="">{t("form.noPackage")}</option>
               {packages.map((plan) => <option key={plan.id} value={plan.slug}>{plan.name[locale]}</option>)}
             </select>
