@@ -2,16 +2,9 @@ import { getOrderById, updateOrderStatusAndNotifications } from "@/lib/db/reposi
 import { getSettings } from "@/lib/db/repositories";
 import { getDb, type SqliteDatabase } from "@/lib/db/connection";
 import type { Locale, Order } from "@/lib/db/types";
+import { budgetLabel } from "@/lib/i18n/dictionaries";
 
 export type NotificationState = "not_configured" | "sent" | "partial" | "failed" | "dry_run" | "queued";
-
-const budgetLabels: Record<string, { fa: string; en: string }> = {
-  "under-20": { fa: "زیر ۲۰ میلیون تومان", en: "Under 20M Toman" },
-  "20-40": { fa: "۲۰ تا ۴۰ میلیون تومان", en: "20M–40M Toman" },
-  "40-80": { fa: "۴۰ تا ۸۰ میلیون تومان", en: "40M–80M Toman" },
-  "80-plus": { fa: "بیش از ۸۰ میلیون تومان", en: "Above 80M Toman" },
-  undecided: { fa: "نیازمند مشاوره", en: "Needs consultation" },
-};
 
 function escapeHtml(value: string) {
   return value
@@ -119,7 +112,7 @@ export async function dispatchOrderNotifications(orderId: number, db: SqliteData
         `Company: ${order.company || "—"}`,
         `Type: ${order.projectType}`,
         `Package: ${order.packageSlug || "—"}`,
-        `Budget: ${budgetLabels[order.budget]?.en || order.budget}`,
+        `Budget: ${budgetLabel(order.budget, "en")}`,
         `Timeline: ${order.timeline || "—"}`,
         `Attachment: ${order.attachment ? `${order.attachment.originalName} (${order.attachment.size} bytes)` : "—"}`,
         "",
@@ -149,7 +142,7 @@ export async function dispatchOrderNotifications(orderId: number, db: SqliteData
     if (process.env.NOTIFICATION_MOBILE) {
       messages.push({
         receptor: process.env.NOTIFICATION_MOBILE,
-        message: `درخواست جدید ${order.trackingCode}\n${order.customerName}\nنوع: ${order.projectType}\nبودجه: ${budgetLabels[order.budget]?.fa || order.budget}`,
+        message: `درخواست جدید ${order.trackingCode}\n${order.customerName}\nنوع: ${order.projectType}\nبودجه: ${budgetLabel(order.budget, "fa")}`,
       });
     }
     if (/^(?:\+?98|0)?9\d{9}$/.test(order.phone.replace(/[\s()-]/g, ""))) {

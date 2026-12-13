@@ -3,6 +3,7 @@ import seedData from "./seed-data.json";
 import type { SiteSettings } from "./types";
 
 export const defaultSettings: SiteSettings = seedData.settings;
+const SEED_VERSION = "2";
 
 export function seedDatabase(db: SqliteDatabase) {
   const insertSetting = db.prepare(
@@ -17,7 +18,18 @@ export function seedDatabase(db: SqliteDatabase) {
     const marker = db
       .prepare("SELECT value FROM settings WHERE key = '__seed_version'")
       .get() as { value: string } | undefined;
-    if (marker?.value === "1") return;
+    if (marker?.value === "1") {
+      // Update only the original sample prices. Never reseed deleted plans or replace custom quotes.
+      const updatePrice = db.prepare(`
+        UPDATE packages SET price_fa = @price_fa, price_en = @price_en, updated_at = datetime('now')
+        WHERE slug = @slug AND is_sample = 1 AND unit_fa = @unit_fa AND unit_en = @unit_en
+          AND ((slug = 'launch' AND price_fa = 'از ۱۸ میلیون' AND price_en = 'From 18M')
+            OR (slug = 'signature' AND price_fa = 'از ۳۵ میلیون' AND price_en = 'From 35M'))
+      `);
+      for (const plan of seedData.packages) updatePrice.run(plan);
+      db.prepare("UPDATE settings SET value = ?, updated_at = datetime('now') WHERE key = '__seed_version'").run(SEED_VERSION);
+    }
+    if (marker) return;
 
     const insertService = db.prepare(`
       INSERT OR IGNORE INTO services
@@ -92,7 +104,7 @@ export function seedDatabase(db: SqliteDatabase) {
     `);
     for (const item of seedData.posts) insertPost.run(item);
 
-    insertSetting.run("__seed_version", "1");
+    insertSetting.run("__seed_version", SEED_VERSION);
   });
 
   runSeed();

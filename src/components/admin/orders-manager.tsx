@@ -29,7 +29,7 @@ import {
 import { CopyButton } from "@/components/ui/copy-button";
 import { useApp } from "@/components/providers/app-provider";
 import type { Order, OrderStatus, PackagePlan, Service } from "@/lib/db/types";
-import { orderStatusSlugs } from "@/lib/i18n/dictionaries";
+import { budgetLabel, orderStatusSlugs } from "@/lib/i18n/dictionaries";
 import { cx, formatBytes, formatDate, formatNumber } from "@/lib/utils";
 
 const statusLabels: Record<OrderStatus, string> = {
@@ -39,13 +39,6 @@ const statusLabels: Record<OrderStatus, string> = {
   in_progress: "در حال انجام",
   completed: "تکمیل‌شده",
   cancelled: "لغوشده",
-};
-const budgetLabels: Record<string, string> = {
-  "under-20": "زیر ۲۰ میلیون تومان",
-  "20-40": "۲۰ تا ۴۰ میلیون تومان",
-  "40-80": "۴۰ تا ۸۰ میلیون تومان",
-  "80-plus": "بیش از ۸۰ میلیون تومان",
-  undecided: "نیازمند مشاوره",
 };
 const timelineLabels: Record<string, string> = {
   flexible: "انعطاف‌پذیر",
@@ -333,7 +326,7 @@ export function OrdersManager({
               <dl className="admin-kv-grid">
                 <div><dt>نوع پروژه</dt><dd>{serviceName(selected.projectType)}</dd></div>
                 <div><dt>بسته</dt><dd>{packageName(selected.packageSlug)}</dd></div>
-                <div><dt>بودجه</dt><dd><WalletCards size={13} />{budgetLabels[selected.budget] || selected.budget}</dd></div>
+                <div><dt>بودجه</dt><dd><WalletCards size={13} />{budgetLabel(selected.budget, "fa")}</dd></div>
                 <div><dt>زمان‌بندی</dt><dd><CalendarClock size={13} />{timelineLabels[selected.timeline || "flexible"] || selected.timeline}</dd></div>
                 <div><dt>زبان فرم</dt><dd dir="ltr">{selected.locale.toUpperCase()}</dd></div>
                 <div><dt>ثبت</dt><dd>{formatDate(selected.createdAt, "fa")}</dd></div>

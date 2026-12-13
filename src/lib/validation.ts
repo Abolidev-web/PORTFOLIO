@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { defaultSettings } from "@/lib/db/seed";
+import { budgetSlugs } from "@/lib/i18n/dictionaries";
 import { isSafeExternalUrl, isSafeMediaPath, toEnglishDigits } from "@/lib/utils";
 
 const cleanSingleLine = (max: number) =>
@@ -22,7 +23,8 @@ export const orderInputSchema = z.object({
   company: cleanSingleLine(120).optional().default(""),
   projectType: z.string().trim().min(2, "نوع پروژه را انتخاب کنید.").max(80).regex(/^[a-z0-9-]+$/),
   packageSlug: z.string().trim().max(80).regex(/^[a-z0-9-]*$/).optional().default(""),
-  budget: z.enum(["under-20", "20-40", "40-80", "80-plus", "undecided"], {
+  // Also accept submissions from older cached forms.
+  budget: z.enum([...budgetSlugs, "under-20", "40-80", "80-plus"] as const, {
     message: "بازه بودجه را انتخاب کنید.",
   }),
   timeline: z.enum(["flexible", "1-month", "1-3-months", "urgent", "specific"]).optional().default("flexible"),

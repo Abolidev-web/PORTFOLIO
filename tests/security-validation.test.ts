@@ -4,6 +4,7 @@ import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { closeDatabase, getDb } from "@/lib/db/connection";
 import { defaultSettings } from "@/lib/db/seed";
+import { budgetLabel, budgetSlugs } from "@/lib/i18n/dictionaries";
 import { assertSameOrigin } from "@/lib/security/request";
 import { detectAllowedFile, readUploadFile, storeUploadedFile } from "@/lib/security/uploads";
 import { orderInputSchema, settingsSchema, trackingSchema } from "@/lib/validation";
@@ -32,6 +33,16 @@ describe("input, CSRF and file-signature security", () => {
     expect(orderInputSchema.safeParse({ ...parsed, description: "کوتاه" }).success).toBe(false);
     expect(orderInputSchema.safeParse({ ...parsed, consent: false }).success).toBe(false);
     expect(trackingSchema.safeParse({ code: "syd-2026-ABC234", contact: "test@example.com" }).success).toBe(true);
+  });
+
+  it("accepts and translates the current and previously offered budget ranges", () => {
+    for (const slug of [...budgetSlugs, "under-20", "40-80", "80-plus"]) {
+      expect(orderInputSchema.shape.budget.parse(slug)).toBe(slug);
+      expect(budgetLabel(slug, "fa")).not.toBe(slug);
+      expect(budgetLabel(slug, "en")).not.toBe(slug);
+    }
+    expect(budgetLabel(budgetSlugs[0], "fa")).toBe("تا ۱۰ میلیون تومان");
+    expect(budgetLabel("under-20", "en")).toBe("Under 20M Toman");
   });
 
   it("blocks unsafe media paths and control characters in settings", () => {

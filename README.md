@@ -146,7 +146,7 @@ npm run start          # db:setup (idempotent) + next start -H 0.0.0.0 -p 3000
 | `npm run build` | بیلد بهینه Turbopack + بررسی TypeScript (نسخه کامل Node.js) |
 | `npm run build:pages` | ساخت خروجی استاتیک دوزبانه FA (`_site/`) و EN (`_site/en/`) برای GitHub Pages |
 | `npm run start` | اجرای سرور production روی `0.0.0.0` (پورت با `-p` یا `PORT`) |
-| `npm run db:setup` | اجرای `schema.sql`، Seed یک‌باره (`__seed_version=1`)، ساخت پوشه آپلود و مدیر اول در صورت خالی‌بودن `admins` |
+| `npm run db:setup` | اجرای `schema.sql`، Seed یک‌باره و به‌روزرسانی قیمت‌های نمونهٔ تغییرنکرده (`__seed_version=2`)، ساخت پوشه آپلود و مدیر اول در صورت خالی‌بودن `admins` |
 | `npm run admin:create` | ساخت حساب مدیر جدید با `scrypt` |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run lint` | `eslint .` |
@@ -272,7 +272,7 @@ npm run start          # db:setup (idempotent) + next start -H 0.0.0.0 -p 3000
 
 ### ۱۵ جدول SQLite (`src/lib/db/schema.sql`)
 
-- زیرساخت: `schema_migrations`، `settings` (با `__seed_version=1`)، `audit_logs`
+- زیرساخت: `schema_migrations`، `settings` (با `__seed_version=2`)، `audit_logs`
 - امنیت: `admins`، `sessions` (ذخیره `jti_hash` و انقضا/ابطال)، `rate_limits`
 - سفارش و فایل: `uploads`، `orders` (`attachment_id` با `ON DELETE SET NULL`)، `order_events`
 - محتوای دوزبانه: `projects`، `services`، `packages`، `posts`، `testimonials`، `faqs`

@@ -144,10 +144,10 @@ const en = {
   "testimonials.title": "A place reserved for verified client voices.",
   "testimonials.description": "Until approved testimonials are added, these clearly marked samples show the layout — no invented names, ratings or outcomes.",
   "pricing.eyebrow": "06 · INDICATIVE PACKAGES",
-  "pricing.title": "Clear starting points. An exact quote after discovery.",
-  "pricing.description": "Sample ranges help frame scope. Final pricing depends on content readiness, integrations, languages and custom workflows.",
+  "pricing.title": "Start with the essentials.",
+  "pricing.description": "Tell me your goals and budget. We’ll decide which features you need at launch and which can wait.",
   "pricing.popular": "Most versatile",
-  "pricing.note": "All amounts and timelines above are sample placeholders, configurable in Admin → Packages. Domain, hosting and third-party service fees are scoped separately.",
+  "pricing.note": "Prices and timelines are estimates. I’ll confirm the cost before work begins. Domain registration, hosting and third-party services are priced separately.",
   "process.eyebrow": "07 · PROJECT PROCESS",
   "process.title": "A calm, transparent path from brief to launch.",
   "process.description": "Select any stage to see its focus and tangible output.",
@@ -213,6 +213,9 @@ const en = {
   "form.notificationConfigured": "Notification delivery queued / recorded.",
   "form.notificationNotConfigured": "Your request is safely stored. Email/SMS activates after provider keys are added on the server.",
   "form.errorGeneric": "The request could not be submitted. Please review the form and try again.",
+  "budget.up-to-10": "Up to 10M Toman",
+  "budget.10-20": "10M – 20M Toman",
+  "budget.40-plus": "Above 40M Toman",
   "budget.under-20": "Under 20M Toman",
   "budget.20-40": "20M – 40M Toman",
   "budget.40-80": "40M – 80M Toman",
@@ -439,10 +442,10 @@ const fa: Record<DictionaryKey, string> = {
   "testimonials.title": "جایگاهی برای روایت واقعی و تأییدشده مشتریان.",
   "testimonials.description": "تا افزودن نظرات واقعی و دارای اجازه انتشار، این کارت‌ها فقط ساختار بخش را با برچسب نمونه نشان می‌دهند؛ بدون نام یا امتیاز ساختگی.",
   "pricing.eyebrow": "۰۶ · بسته‌های همکاری",
-  "pricing.title": "نقطه شروع روشن؛ پیشنهاد دقیق پس از نیازسنجی.",
-  "pricing.description": "بازه‌های نمونه به درک تفاوت دامنه‌ها کمک می‌کنند. هزینه نهایی به آمادگی محتوا، زبان‌ها، اتصال سرویس‌ها و منطق اختصاصی بستگی دارد.",
+  "pricing.title": "با امکانات ضروری شروع کنید.",
+  "pricing.description": "از هدف و بودجه‌تان بگویید تا با هم مشخص کنیم کدام امکانات برای راه‌اندازی سایت ضروری‌اند و کدام را می‌توان بعداً اضافه کرد.",
   "pricing.popular": "متعادل‌ترین انتخاب",
-  "pricing.note": "تمام مبالغ و زمان‌های این بخش نمونه اولیه‌اند و از «مدیریت ← بسته‌های تعرفه» قابل تغییرند. هزینه دامنه، هاست و سرویس‌های جانبی جداگانه برآورد می‌شود.",
+  "pricing.note": "قیمت‌ها و زمان‌های تحویل تقریبی‌اند. پیش از شروع کار، هزینهٔ نهایی را اعلام می‌کنم. هزینهٔ دامنه، هاست و سرویس‌های جانبی جداست.",
   "process.eyebrow": "۰۷ · مراحل انجام پروژه",
   "process.title": "مسیری آرام و شفاف؛ از بریف اولیه تا انتشار.",
   "process.description": "برای دیدن تمرکز و خروجی هر گام، مرحله موردنظر را انتخاب کنید.",
@@ -508,6 +511,9 @@ const fa: Record<DictionaryKey, string> = {
   "form.notificationConfigured": "ارسال یا ثبت آزمایشی اعلان در صف انجام قرار گرفت.",
   "form.notificationNotConfigured": "درخواست امن ذخیره شد. ایمیل و پیامک واقعی بلافاصله پس از ثبت کلید سرویس روی سرور فعال می‌شوند.",
   "form.errorGeneric": "ثبت درخواست کامل نشد. فیلدها را بررسی کنید و دوباره تلاش کنید.",
+  "budget.up-to-10": "تا ۱۰ میلیون تومان",
+  "budget.10-20": "۱۰ تا ۲۰ میلیون تومان",
+  "budget.40-plus": "بیش از ۴۰ میلیون تومان",
   "budget.under-20": "زیر ۲۰ میلیون تومان",
   "budget.20-40": "۲۰ تا ۴۰ میلیون تومان",
   "budget.40-80": "۴۰ تا ۸۰ میلیون تومان",
@@ -591,8 +597,13 @@ const fa: Record<DictionaryKey, string> = {
 export const dictionaries = { en, fa };
 export type Dictionary = Record<DictionaryKey, string>;
 
+// Older orders keep their original budget ranges, even when the form offers new ones.
+export function budgetLabel(slug: string, locale: Locale) {
+  return dictionaries[locale][`budget.${slug}` as DictionaryKey] ?? slug;
+}
+
 export const categorySlugs = ["personal", "ecommerce", "corporate", "service", "custom", "wordpress"] as const;
-export const budgetSlugs = ["under-20", "20-40", "40-80", "80-plus", "undecided"] as const;
+export const budgetSlugs = ["up-to-10", "10-20", "20-40", "40-plus", "undecided"] as const;
 export const timelineSlugs = ["flexible", "1-month", "1-3-months", "urgent", "specific"] as const;
 export const orderStatusSlugs: OrderStatus[] = ["new", "reviewing", "quoted", "in_progress", "completed", "cancelled"];
 
