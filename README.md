@@ -11,6 +11,7 @@
 
 - **فارسی:** <https://abolidev-web.github.io/PORTFOLIO/>
 - **English:** <https://abolidev-web.github.io/PORTFOLIO/en/>
+- **دموی تعاملی فروشگاه Aurvana:** [فارسی](https://abolidev-web.github.io/PORTFOLIO/demo/aurvana/) · [English](https://abolidev-web.github.io/PORTFOLIO/en/demo/aurvana/)
 - **وضعیت و لاگ انتشار:** [Actions → Deploy GitHub Pages](https://github.com/Abolidev-web/PORTFOLIO/actions/workflows/deploy-pages.yml)
 
 > **تفاوت میزبانی استاتیک و سروری:** GitHub Pages فقط فایل‌های استاتیک را سرو می‌کند و ران‌تایم Node.js یا دیسک پایدار ندارد. بنابراین روی لینک Pages تمام بخش‌های نمایشی، هر دو زبان (`/` و `/en/`)، تم تاریک/روشن، نمونه‌کارها، مطالعات موردی، مقالات، جست‌وجوی سمت کاربر (`search-index.json`)، رزومه چاپی، فایل `vCard` و 404 سفارشی کار می‌کنند؛ اما **ثبت واقعی سفارش، پیگیری کد، ورود مدیر و اعلان‌ها** نیازمند اجرای سروری هستند و در نسخه Pages با پیام شفاف «نسخه نمایشی استاتیک» اعلام می‌شوند (هیچ کد پیگیری ساختگی یا فرم ورود نمایشی تولید نمی‌شود). برای آنلاین‌کردن نسخه کامل بک‌اند، ورکفلوی آماده [`deploy-vps.yml`](#استقرار-کامل-سروری-با-github-actions) در همین مخزن قرار دارد.
@@ -23,8 +24,8 @@
 
 | ورکفلو | تریگر | کار |
 |---|---|---|
-| `ci.yml` | Push روی `main`، Pull Request به `main`، دستی | دو جاب موازی: **Full-stack** (`typecheck` + `lint` + ۲۰ تست Vitest + `next build` با دیتابیس موقت) و **Static Pages export** (ساخت و راستی‌آزمایی هر دو درخت FA و EN زیر `/PORTFOLIO`) |
-| `deploy-pages.yml` | Push روی `main` + `workflow_dispatch` | خواندن `origin` و `base_path` از `actions/configure-pages` (سازگار با دامنه اختصاصی یا Fork)، ساخت `_site/` (فارسی) و `_site/en/` (انگلیسی) همراه `.nojekyll`، آپلود آرتیفکت و انتشار روی `github-pages`، سپس **Smoke test زنده HTTPS** روی صفحات FA/EN، مطالعه موردی، مقاله، `search-index.json`، `vCard`، `robots.txt`، `sitemap.xml` و نشانی واقعی `og:image` |
+| `ci.yml` | Push روی `main`، Pull Request به `main`، دستی | دو جاب موازی: **Full-stack** (`typecheck` + `lint` + تست‌های Vitest + `next build` با دیتابیس موقت) و **Static Pages export** (ساخت و راستی‌آزمایی هر دو درخت FA و EN زیر `/PORTFOLIO`) |
+| `deploy-pages.yml` | Push روی `main` + `workflow_dispatch` | خواندن `origin` و `base_path` از `actions/configure-pages` (سازگار با دامنه اختصاصی یا Fork)، ساخت `_site/` (فارسی) و `_site/en/` (انگلیسی) همراه `.nojekyll`، آپلود آرتیفکت و انتشار روی `github-pages`، سپس **Smoke test زنده HTTPS** روی صفحات FA/EN، مطالعه موردی، دموی Aurvana، مقاله، `search-index.json`، `vCard`، `robots.txt`، `sitemap.xml` و نشانی واقعی `og:image` |
 | `deploy-vps.yml` | فقط `workflow_dispatch` (محیط `production`) | استقرار نسخه کامل Node.js روی VPS با SSH: `npm ci`، `next build`، `db:setup`، ری‌استارت PM2 و بررسی `/api/health`؛ `.env` و `data/` روی سرور دست‌نخورده باقی می‌مانند |
 
 ### ساخت محلی نسخه Pages
@@ -180,13 +181,14 @@ npm run start          # db:setup (idempotent) + next start -H 0.0.0.0 -p 3000
 
 ## ۵. نقشه صفحات و ۱۲ بخش سایت
 
-### صفحات عمومی (`src/app/(site)`)
+### صفحات عمومی
 
 | مسیر | محتوا |
 |---|---|
 | `/` | هر ۱۲ بخش: **۱)** معرفی حرفه‌ای Hero، **۲)** درباره و رزومه، **۳)** خدمات طراحی وب (۷ تخصص)، **۴)** نمونه‌کارهای منتخب، **۵)** مهارت‌ها و تجربه کاری، **۶)** نظرات مشتریان، **۷)** سه بسته تعرفه، **۸)** مراحل انجام پروژه، **۹)** مقالات منتخب، **۱۰)** سؤالات متداول، **۱۱)** تماس و شبکه‌های اجتماعی + vCard، **۱۲)** فرم درخواست پروژه |
 | `/work` | آرشیو نمونه‌کارها با فیلتر دسته‌بندی و نشان «نمونه» |
 | `/work/[slug]` | صفحه اختصاصی مطالعه موردی: چالش، راه‌حل، ویژگی‌ها، استک، یادداشت شفافیت محتوای مفهومی و CTA سفارش |
+| `/demo/aurvana` | دموی مستقل از پنل سفارش با سه رنگ، گالری، نمونه صدا و خرید آزمایشی. فقط رنگ و تعداد کالاها در `sessionStorage` همان زبانه نگهداری می‌شوند. آدرس‌ها نمونه‌اند و هیچ اطلاعات شخصی یا بانکی دریافت و هیچ سفارشی ثبت نمی‌شود. |
 | `/blog` | فهرست مقالات با فیلتر موضوعی |
 | `/blog/[slug]` | مقاله کامل با رندر امن زیرمجموعه Markdown (بدون HTML خام) و زمان مطالعه |
 | `/track` | پیگیری دوعاملی سفارش + خط زمانی رویدادهای عمومی (`noindex`) |
@@ -375,12 +377,13 @@ chmod 600 ./backups/*
 ├── static-pages/admin/         # صفحه شفاف جایگزین /admin در خروجی استاتیک Pages
 ├── data/                       # Runtime (gitignored): portfolio.sqlite + uploads/
 ├── public/images/projects/     # ۶ کاور UI مفهومی برچسب‌خورده «نمونه»
-├── tests/                      # ۲۰ تست Vitest: password, auth, database, security-validation, notifications, static-export
+├── tests/                      # تست‌های Vitest: password, auth, database, security-validation, notifications, static-export, aurvana
 └── src/
     ├── app/
     │   ├── layout.tsx          # فونت‌ها، ضد فلش تم، AppProvider، metadata پایه
     │   ├── globals.css         # دیزاین‌سیستم عمومی، تم‌ها، RTL/LTR، واکنش‌گرا، چاپ A4
-    │   ├── (site)/             # همه صفحات عمومی + layout و error boundary
+    │   ├── (site)/             # صفحات پورتفولیو + layout و error boundary
+    │   ├── demo/aurvana/       # فروشگاه نمایشی با رابط و سبد مستقل
     │   ├── admin/              # /admin/login + (panel) محافظت‌شده + admin.css
     │   └── api/                # Route Handlerهای عمومی، auth و admin (Node runtime)
     ├── components/

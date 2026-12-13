@@ -1,8 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpLeft, ArrowUpRight } from "lucide-react";
+import { ArrowUpLeft, ArrowUpRight, Play } from "lucide-react";
 import { SampleBadge } from "@/components/ui/sample-badge";
-import type { ProjectSummary } from "@/lib/project-summary";
+import { projectDemoHref, type ProjectSummary } from "@/lib/project-summary";
 import type { Locale } from "@/lib/db/types";
 import { dictionaries, type DictionaryKey } from "@/lib/i18n/dictionaries";
 import { cardPreview } from "@/lib/card-preview";
@@ -22,6 +22,7 @@ export function ProjectCard({
 }) {
   const t = (key: DictionaryKey) => dictionaries[locale][key];
   const Arrow = locale === "fa" ? ArrowUpLeft : ArrowUpRight;
+  const demo = projectDemoHref(project);
   const categoryKey = `category.${project.category}` as DictionaryKey;
   const category = dictionaries[locale][categoryKey] || project.category;
   const number = formatNumber(index + 1, locale).padStart(2, locale === "fa" ? "۰" : "0");
@@ -29,7 +30,11 @@ export function ProjectCard({
 
   return (
     <article className={cx("project-card", project.isFeatured && "project-card-featured")} data-reveal>
-      <Link href={`/work/${project.slug}`} className="project-media" aria-label={`${t("action.caseStudy")}: ${project.title[locale]}`}>
+      <Link
+        href={demo ?? `/work/${project.slug}`}
+        className="project-media"
+        aria-label={`${t(demo ? "action.demo" : "action.caseStudy")}: ${project.title[locale]}`}
+      >
         {project.imageUrl ? (
           <Image
             src={assetPath(cardPreview(project.imageUrl))}
@@ -47,7 +52,11 @@ export function ProjectCard({
           {project.isSample ? <SampleBadge label={t("common.concept")} /> : <span className="verified-badge">{t("common.verified")}</span>}
           <span className="project-number mono">{number}</span>
         </div>
-        <span className="project-open-icon" aria-hidden="true"><Arrow size={21} /></span>
+        {demo ? (
+          <span className="button button-primary project-demo"><Play size={14} fill="currentColor" />{t("action.demo")}</span>
+        ) : (
+          <span className="project-open-icon" aria-hidden="true"><Arrow size={21} /></span>
+        )}
       </Link>
       <div className="project-body">
         <div className="project-meta">

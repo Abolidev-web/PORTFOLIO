@@ -91,6 +91,7 @@ function assertTree(targetDir, locale, treeBase) {
     "manifest.webmanifest",
     "opengraph-image",
     path.join("work", "index.html"),
+    path.join("demo", "aurvana", "index.html"),
     path.join("blog", "index.html"),
     path.join("track", "index.html"),
     path.join("resume", "index.html"),

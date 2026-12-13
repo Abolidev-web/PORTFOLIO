@@ -6,3 +6,9 @@ export function projectSummary({ id, slug, category, title, summary, imageUrl, y
 }
 
 export type ProjectSummary = ReturnType<typeof projectSummary>;
+
+export const aurvanaDemo = { slug: "aurvana-commerce-concept", href: "/demo/aurvana" };
+
+export function projectDemoHref({ slug, isSample }: Pick<Project, "slug" | "isSample">) {
+  return isSample && slug === aurvanaDemo.slug ? aurvanaDemo.href : null;
+}
