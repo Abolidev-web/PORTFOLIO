@@ -1285,6 +1285,14 @@ kbd {
   font-size: 10px;
   backdrop-filter: blur(8px);
 }
+.project-demo {
+  position: absolute;
+  inset-block-end: 14px;
+  inset-inline-end: 14px;
+  min-height: 40px;
+  padding: 9px 15px;
+  font-size: 12.5px;
+}
 .project-open-icon {
   position: absolute;
   inset-block-end: 14px;
@@ -1815,7 +1823,7 @@ a[href^="tel:"], .contact-direct { touch-action: manipulation; -webkit-tap-highl
 .case-hero h1 { margin-top: 18px; font-size: clamp(32px, 4.2vw, 54px); line-height: 1.32; }
 [dir="ltr"] .case-hero h1 { line-height: 1.12; }
 .case-hero-layout > div > p { max-width: 760px; margin-top: 16px; color: var(--muted); font-size: 15px; line-height: 1.9; }
-.case-hero .tag-list { margin-top: 22px; }
+.case-demo, .case-hero .tag-list { margin-top: 22px; }
 .case-summary-list { padding: 20px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
 .case-summary-list > div { padding-block: 10px; border-bottom: 1px solid var(--line); }
 .case-summary-list > div:first-child { padding-top: 0; }

@@ -11,6 +11,7 @@ import {
   FlaskConical,
   Layers3,
   Lightbulb,
+  Play,
   Target,
 } from "lucide-react";
 import { ProjectCard } from "@/components/cards/project-card";
@@ -18,6 +19,7 @@ import { SampleBadge } from "@/components/ui/sample-badge";
 import { getProjectBySlug, listProjects } from "@/lib/db/repositories";
 import { dictionaries, type DictionaryKey } from "@/lib/i18n/dictionaries";
 import { absoluteSiteUrl, assetPath, canonicalHref, siteBaseUrl } from "@/lib/paths";
+import { projectDemoHref } from "@/lib/project-summary";
 import { getRequestPreferences } from "@/lib/server-preferences";
 
 export function generateStaticParams() {
@@ -47,6 +49,7 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
   const [{ slug }, { locale }] = await Promise.all([params, getRequestPreferences()]);
   const project = getProjectBySlug(slug);
   if (!project) notFound();
+  const demo = projectDemoHref(project);
   const all = listProjects(true);
   const index = all.findIndex((item) => item.id === project.id);
   const next = all[(index + 1) % all.length];
@@ -90,6 +93,11 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
                 </div>
                 <h1>{project.title[locale]}</h1>
                 <p>{project.summary[locale]}</p>
+                {demo && (
+                  <Link href={demo} className="button button-primary case-demo">
+                    <Play size={16} fill="currentColor" />{t("action.demo")}
+                  </Link>
+                )}
                 <div className="tag-list">
                   {project.tags.map((tag) => <span key={tag}>{tag}</span>)}
                 </div>

@@ -109,6 +109,8 @@ jobs:
           fetch_ok "en/work/" 'id="main-content"'
           fetch_ok "work/aurvana-commerce-concept/" 'case-study'
           fetch_ok "en/work/aurvana-commerce-concept/" 'case-study'
+          fetch_ok "demo/aurvana/" 'id="gallery"'
+          fetch_ok "en/demo/aurvana/" 'id="gallery"'
           fetch_ok "blog/website-brief-checklist/" 'article-page'
           fetch_ok "search-index.json" '"entries"'
           fetch_ok "syed-abolfazl.vcf" 'BEGIN:VCARD'
@@ -134,7 +136,7 @@ jobs:
             echo "- فارسی: ${BASE}"
             echo "- English: ${BASE}en/"
             echo "- Commit: \`${GITHUB_SHA}\`"
-            echo "- Verified over HTTPS: FA & EN home, work, case studies, blog article, search-index.json, vCard, robots.txt, sitemap.xml, og:image, manifest."
+            echo "- Verified over HTTPS: FA & EN home, work, case studies, Aurvana demo, blog article, search-index.json, vCard, robots.txt, sitemap.xml, og:image, manifest."
           } >> "$GITHUB_STEP_SUMMARY"
 
           echo "✓ Live GitHub Pages site verified: ${BASE} (EN: ${BASE}en/)"
