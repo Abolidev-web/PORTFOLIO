@@ -1,5 +1,5 @@
 import "./load-env";
-import { closeDatabase, getDb, resolveDatabasePath, resolveUploadDir } from "../src/lib/db/connection";
+import { closeDatabase, getDb, refreshDailySnapshot, resolveDatabasePath, resolveUploadDir } from "../src/lib/db/connection";
 import { adminCount, createAdminAccount } from "../src/lib/security/auth";
 import { validateAdminPassword } from "../src/lib/security/password";
 import fs from "node:fs";
@@ -15,13 +15,14 @@ async function main() {
     if (!validateAdminPassword(password)) {
       throw new Error("ADMIN_PASSWORD must be 12–128 characters and include letters and numbers.");
     }
-    await createAdminAccount(email, process.env.ADMIN_NAME || "SYED ABOLFAZL", password, db);
+    await createAdminAccount(email, process.env.ADMIN_NAME || "مدیر حسینیه", password, db);
     console.log(`✓ Initial admin created for ${email.toLowerCase()}`);
   } else if (count === 0) {
     console.log("ℹ Database ready. No admin exists yet; run: npm run admin:create");
   } else {
     console.log(`✓ Database ready (${count} admin account${count > 1 ? "s" : ""}); existing data preserved.`);
   }
+  refreshDailySnapshot(db);
   console.log(`  SQLite: ${resolveDatabasePath()}`);
   console.log(`  Uploads: ${resolveUploadDir()}`);
   closeDatabase();

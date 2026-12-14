@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import "./admin.css";
 
 export const metadata: Metadata = {
-  title: { default: "پنل مدیریت SYED", template: "%s | مدیریت SYED" },
+  title: { default: "پنل مدیریت حسینیه", template: "%s | مدیریت حسینیه" },
   robots: { index: false, follow: false, nocache: true },
 };
 

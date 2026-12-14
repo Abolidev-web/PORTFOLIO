@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { logAudit } from "@/lib/db/repositories";
 import { AppError, errorResponse } from "@/lib/errors";
-import { requireAdmin } from "@/lib/security/auth";
+import { requireCommunityPermission } from "@/lib/community/permissions";
 import { assertSameOrigin } from "@/lib/security/request";
 import { MEDIA_UPLOAD_MAX_BYTES, storeUploadedFile } from "@/lib/security/uploads";
 
@@ -10,7 +10,7 @@ export const runtime = "nodejs";
 export async function POST(request: Request) {
   try {
     assertSameOrigin(request);
-    const admin = await requireAdmin();
+    const admin = await requireCommunityPermission("media");
     const contentLength = Number(request.headers.get("content-length") || 0);
     if (contentLength > MEDIA_UPLOAD_MAX_BYTES + 32 * 1024) {
       throw new AppError(413, "Image exceeds the 5 MB limit.", "FILE_TOO_LARGE");

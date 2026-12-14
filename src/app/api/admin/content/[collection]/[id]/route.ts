@@ -3,7 +3,7 @@ import { deleteContent, saveContent, serializeContent } from "@/lib/db/content-a
 import { logAudit } from "@/lib/db/repositories";
 import { AppError, errorResponse } from "@/lib/errors";
 import { isContentCollection } from "@/lib/admin-config";
-import { requireAdmin } from "@/lib/security/auth";
+import { requireCommunityPermission } from "@/lib/community/permissions";
 import { assertSameOrigin } from "@/lib/security/request";
 
 export const runtime = "nodejs";
@@ -20,7 +20,7 @@ export async function PATCH(
 ) {
   try {
     assertSameOrigin(request);
-    const admin = await requireAdmin();
+    const admin = await requireCommunityPermission("settings");
     const { collection, id: rawId } = await params;
     if (!isContentCollection(collection)) throw new AppError(404, "Unknown collection.", "NOT_FOUND");
     const id = parseId(rawId);
@@ -38,7 +38,7 @@ export async function DELETE(
 ) {
   try {
     assertSameOrigin(request);
-    const admin = await requireAdmin();
+    const admin = await requireCommunityPermission("settings");
     const { collection, id: rawId } = await params;
     if (!isContentCollection(collection)) throw new AppError(404, "Unknown collection.", "NOT_FOUND");
     const id = parseId(rawId);

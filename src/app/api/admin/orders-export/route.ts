@@ -1,5 +1,5 @@
 import { listOrders } from "@/lib/db/repositories";
-import { requireAdmin } from "@/lib/security/auth";
+import { requireCommunityPermission } from "@/lib/community/permissions";
 
 export const runtime = "nodejs";
 
@@ -10,7 +10,7 @@ function csvCell(value: unknown) {
 }
 
 export async function GET() {
-  const admin = await requireAdmin().catch(() => null);
+  const admin = await requireCommunityPermission("settings").catch(() => null);
   if (!admin) return new Response("Unauthorized", { status: 401 });
   const rows = listOrders({ limit: 500 });
   const header = [

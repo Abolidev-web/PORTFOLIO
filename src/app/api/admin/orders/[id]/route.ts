@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { deleteOrder, getOrderById, logAudit, updateOrder } from "@/lib/db/repositories";
 import { AppError, errorResponse } from "@/lib/errors";
-import { requireAdmin } from "@/lib/security/auth";
+import { requireCommunityPermission } from "@/lib/community/permissions";
 import { assertSameOrigin } from "@/lib/security/request";
 import { removeUpload } from "@/lib/security/uploads";
 import { orderPatchSchema } from "@/lib/validation";
@@ -16,7 +16,7 @@ function parseId(raw: string) {
 
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
-    await requireAdmin();
+    await requireCommunityPermission("settings");
     const order = getOrderById(parseId((await params).id));
     if (!order) throw new AppError(404, "Order not found.", "NOT_FOUND");
     return NextResponse.json({ ok: true, order });
@@ -28,7 +28,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     assertSameOrigin(request);
-    const admin = await requireAdmin();
+    const admin = await requireCommunityPermission("settings");
     const id = parseId((await params).id);
     const patch = orderPatchSchema.parse(await request.json());
     const order = updateOrder(id, patch, admin.email);
@@ -43,7 +43,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
 export async function DELETE(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     assertSameOrigin(request);
-    const admin = await requireAdmin();
+    const admin = await requireCommunityPermission("settings");
     const id = parseId((await params).id);
     const deleted = deleteOrder(id);
     if (!deleted) throw new AppError(404, "Order not found.", "NOT_FOUND");

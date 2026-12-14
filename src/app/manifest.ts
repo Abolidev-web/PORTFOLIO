@@ -1,20 +1,17 @@
 import type { MetadataRoute } from "next";
-import { assetPath, BASE_PATH } from "@/lib/paths";
-
-export const dynamic = "force-static";
+import { assetPath } from "@/lib/paths";
 
 export default function manifest(): MetadataRoute.Manifest {
-  const root = `${BASE_PATH}/`;
   return {
-    name: "SYED ABOLFAZL — Web Designer & Developer",
-    short_name: "SYED",
-    description: "Portfolio, services and project requests — سید ابوالفضل، طراح و توسعه‌دهنده وب",
-    start_url: root,
-    scope: root,
+    name: "حسینیه حضرت موسی بن جعفر (ع) روستای سیوجان",
+    short_name: "حسینیه سیوجان",
+    description: "پایگاه رسمی اطلاع‌رسانی هیئت و مؤسسه حضرت موسی بن جعفر (ع).",
+    start_url: assetPath("/"),
+    scope: assetPath("/"),
     display: "standalone",
-    background_color: "#080B12",
-    theme_color: "#176BFF",
-    lang: "fa",
+    background_color: "#FAF8F1",
+    theme_color: "#0B261E",
+    lang: "fa-IR",
     dir: "rtl",
     icons: [{ src: assetPath("/icon.svg"), sizes: "any", type: "image/svg+xml" }],
   };

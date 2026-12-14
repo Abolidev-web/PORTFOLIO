@@ -3,14 +3,14 @@ import { defaultContentRecord, saveContent, serializeContent } from "@/lib/db/co
 import { logAudit } from "@/lib/db/repositories";
 import { AppError, errorResponse } from "@/lib/errors";
 import { isContentCollection } from "@/lib/admin-config";
-import { requireAdmin } from "@/lib/security/auth";
+import { requireCommunityPermission } from "@/lib/community/permissions";
 import { assertSameOrigin } from "@/lib/security/request";
 
 export const runtime = "nodejs";
 
 export async function GET(_request: Request, { params }: { params: Promise<{ collection: string }> }) {
   try {
-    await requireAdmin();
+    await requireCommunityPermission("settings");
     const { collection } = await params;
     if (!isContentCollection(collection)) throw new AppError(404, "Unknown collection.", "NOT_FOUND");
     return NextResponse.json({
@@ -26,7 +26,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ col
 export async function POST(request: Request, { params }: { params: Promise<{ collection: string }> }) {
   try {
     assertSameOrigin(request);
-    const admin = await requireAdmin();
+    const admin = await requireCommunityPermission("settings");
     const { collection } = await params;
     if (!isContentCollection(collection)) throw new AppError(404, "Unknown collection.", "NOT_FOUND");
     const id = saveContent(collection, await request.json());

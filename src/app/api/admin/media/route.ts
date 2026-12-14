@@ -1,13 +1,13 @@
 import { NextResponse } from "next/server";
 import { getDb } from "@/lib/db/connection";
 import { errorResponse } from "@/lib/errors";
-import { requireAdmin } from "@/lib/security/auth";
+import { requireCommunityPermission } from "@/lib/community/permissions";
 
 export const runtime = "nodejs";
 
 export async function GET() {
   try {
-    await requireAdmin();
+    await requireCommunityPermission("media");
     const rows = getDb()
       .prepare("SELECT id, original_name, size, mime_type, stored_name, created_at FROM uploads WHERE is_public = 1 ORDER BY created_at DESC LIMIT 100")
       .all() as Array<{

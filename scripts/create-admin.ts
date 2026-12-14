@@ -1,7 +1,7 @@
 import "./load-env";
 import readline from "node:readline/promises";
 import { stdin, stdout } from "node:process";
-import { closeDatabase, getDb } from "../src/lib/db/connection";
+import { closeDatabase, getDb, refreshDailySnapshot } from "../src/lib/db/connection";
 import { createAdminAccount } from "../src/lib/security/auth";
 
 async function main() {
@@ -25,6 +25,7 @@ async function main() {
   }
   const db = getDb();
   const admin = await createAdminAccount(email, name, password, db);
+  refreshDailySnapshot(db);
   console.log(`✓ Admin created: ${admin.email} (id ${admin.id})`);
   closeDatabase();
 }

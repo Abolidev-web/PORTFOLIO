@@ -4,10 +4,10 @@ import { logAudit } from "@/lib/db/repositories";
 import { AppError, errorResponse } from "@/lib/errors";
 import {
   issueSession,
-  requireAdmin,
   SESSION_COOKIE,
   sessionCookieOptions,
 } from "@/lib/security/auth";
+import { requireCommunityPermission } from "@/lib/community/permissions";
 import { hashPassword, verifyPassword } from "@/lib/security/password";
 import { consumeRateLimit } from "@/lib/security/rate-limit";
 import { assertSameOrigin } from "@/lib/security/request";
@@ -18,7 +18,7 @@ export const runtime = "nodejs";
 export async function POST(request: Request) {
   try {
     assertSameOrigin(request);
-    const admin = await requireAdmin();
+    const admin = await requireCommunityPermission("settings");
     const rate = consumeRateLimit(`password:${admin.id}`, 5, 30 * 60);
     if (!rate.allowed) {
       throw new AppError(429, "Too many password attempts.", "RATE_LIMITED", undefined, rate.retryAfterSeconds);

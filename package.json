@@ -1,15 +1,14 @@
 {
-  "name": "syed-abolfazl-portfolio",
+  "name": "hosseiniyeh-seyojan-site",
   "version": "1.0.0",
   "private": true,
-  "description": "Bilingual portfolio, project-order platform, and secure admin panel for SYED ABOLFAZL.",
+  "description": "Official Persian website and secure content management system for the Hussainiya of Imam Musa ibn Ja'far in Siojan.",
   "engines": {
     "node": ">=22.0.0"
   },
   "scripts": {
     "dev": "npm run db:setup && next dev -H 0.0.0.0",
     "build": "next build",
-    "build:pages": "node scripts/build-pages.mjs",
     "start": "npm run db:setup && next start -H 0.0.0.0",
     "db:setup": "tsx scripts/init-db.ts",
     "admin:create": "tsx scripts/create-admin.ts",
@@ -17,7 +16,7 @@
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
-    "verify": "npm run typecheck && npm run test && npm run build"
+    "verify": "npm run typecheck && npm run lint && npm run test && npm run build"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.1",
@@ -39,6 +38,6 @@
     "eslint": "^9.39.0",
     "eslint-config-next": "16.5.1",
     "typescript": "^5.9.3",
-    "vitest": "3.2.4"
+    "vitest": "3.2.7"
   }
 }

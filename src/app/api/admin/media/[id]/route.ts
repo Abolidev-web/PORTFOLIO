@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { getDb } from "@/lib/db/connection";
 import { logAudit } from "@/lib/db/repositories";
 import { AppError, errorResponse } from "@/lib/errors";
-import { requireAdmin } from "@/lib/security/auth";
+import { requireCommunityPermission } from "@/lib/community/permissions";
 import { assertSameOrigin } from "@/lib/security/request";
 import { removeUpload } from "@/lib/security/uploads";
 
@@ -11,7 +11,7 @@ export const runtime = "nodejs";
 export async function DELETE(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     assertSameOrigin(request);
-    const admin = await requireAdmin();
+    const admin = await requireCommunityPermission("media");
     const { id } = await params;
     const db = getDb();
     const media = db

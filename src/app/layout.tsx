@@ -3,92 +3,45 @@ import "@fontsource-variable/vazirmatn/wght.css";
 import "@fontsource-variable/inter/wght.css";
 import "./globals.css";
 import { AppProvider } from "@/components/providers/app-provider";
-import { getSettings } from "@/lib/db/repositories";
-import { canonicalHref } from "@/lib/paths";
-import { getRequestPreferences } from "@/lib/server-preferences";
 
-function canonicalBase() {
-  const raw = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
-  try {
-    return new URL(raw);
-  } catch {
-    return new URL("http://localhost:3000");
-  }
-}
+const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/+$/, "");
 
-export async function generateMetadata(): Promise<Metadata> {
-  const { locale } = await getRequestPreferences();
-  const settings = getSettings();
-  const fa = locale === "fa";
-  const title = fa ? settings.seoTitleFa : settings.seoTitleEn;
-  const description = fa ? settings.seoDescriptionFa : settings.seoDescriptionEn;
-  const base = canonicalBase();
-
-  return {
-    metadataBase: base,
-    title: {
-      default: title,
-      template: fa ? `%s | ${settings.ownerNameFa}` : `%s | SYED ABOLFAZL`,
-    },
-    description,
-    applicationName: "SYED ABOLFAZL",
-    authors: [{ name: settings.ownerNameEn, url: base }],
-    creator: settings.ownerNameEn,
-    publisher: settings.brandName,
-    keywords: fa
-      ? ["سید ابوالفضل", "SYED ABOLFAZL", "طراحی سایت", "توسعه وب", "UI UX", "طراحی سایت فروشگاهی", "وردپرس", "Next.js"]
-      : ["Syed Abolfazl", "SYED", "web designer", "web developer", "UI UX designer", "Next.js developer", "WordPress", "e-commerce design"],
-    alternates: { canonical: canonicalHref("/") },
-    openGraph: {
-      type: "website",
-      url: base,
-      siteName: "SYED ABOLFAZL",
-      locale: fa ? "fa_IR" : "en_US",
-      alternateLocale: fa ? ["en_US"] : ["fa_IR"],
-      title,
-      description,
-    },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description,
-    },
-    robots: {
-      index: true,
-      follow: true,
-      googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
-    },
-    category: "technology",
-  };
-}
+export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: "حسینیه حضرت موسی بن جعفر (ع) روستای سیوجان | پایگاه رسمی",
+    template: "%s | حسینیه حضرت موسی بن جعفر (ع)",
+  },
+  description: "پایگاه رسمی حسینیه حضرت موسی بن جعفر (ع) روستای سیوجان؛ اطلاع‌رسانی مراسم، اخبار، تاریخچه، آرشیو و راه‌های ارتباطی.",
+  applicationName: "حسینیه حضرت موسی بن جعفر (ع)",
+  authors: [{ name: "هیئت و مؤسسه حضرت موسی بن جعفر (ع)" }],
+  publisher: "حسینیه حضرت موسی بن جعفر (ع) روستای سیوجان",
+  keywords: ["حسینیه حضرت موسی بن جعفر", "روستای سیوجان", "هیئت", "مراسم مذهبی", "اطلاعیه حسینیه", "آرشیو مذهبی"],
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    locale: "fa_IR",
+    siteName: "حسینیه حضرت موسی بن جعفر (ع)",
+    title: "حسینیه حضرت موسی بن جعفر (ع) روستای سیوجان",
+    description: "پایگاه رسمی اطلاع‌رسانی هیئت و مؤسسه حضرت موسی بن جعفر (ع).",
+    images: [{ url: "/images/hosseiniyeh-seal.jpg", width: 640, height: 640, alt: "نشان حسینیه حضرت موسی بن جعفر (ع)" }],
+  },
+  twitter: { card: "summary_large_image", title: "حسینیه حضرت موسی بن جعفر (ع) روستای سیوجان", images: ["/images/hosseiniyeh-seal.jpg"] },
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 } },
+  category: "religion",
+};
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  colorScheme: "dark light",
-  themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#080B12" },
-    { media: "(prefers-color-scheme: light)", color: "#F4F7FF" },
-  ],
+  colorScheme: "light",
+  themeColor: "#0b2a21",
 };
 
-const bootScript = `(function(){try{var d=document.documentElement;d.classList.add('js');var c=function(n){var m=document.cookie.match(new RegExp('(?:^|; )'+n+'=([^;]*)'));return m?decodeURIComponent(m[1]):''};var t=c('syed_theme')||localStorage.getItem('syed_theme');if(t==='light'||t==='dark'){d.dataset.theme=t;d.style.colorScheme=t}}catch(e){}})();`;
-
-export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const { locale, theme } = await getRequestPreferences();
-  const dir = locale === "fa" ? "rtl" : "ltr";
-
-  return (
-    <html lang={locale} dir={dir} data-theme={theme} style={{ colorScheme: theme }} suppressHydrationWarning>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: bootScript }} />
-      </head>
-      <body>
-        <AppProvider initialLocale={locale} initialTheme={theme}>
-          {children}
-        </AppProvider>
-      </body>
-    </html>
-  );
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  return <html lang="fa" dir="rtl" data-theme="light" suppressHydrationWarning>
+    <head><meta name="color-scheme" content="light" /></head>
+    <body><AppProvider initialLocale="fa" initialTheme="light">{children}</AppProvider></body>
+  </html>;
 }

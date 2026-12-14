@@ -20,8 +20,11 @@ import { consumeRateLimit } from "@/lib/security/rate-limit";
 let tempDir: string;
 let dbPath: string;
 let db: SqliteDatabase;
+let previousCommunityMode: string | undefined;
 
 beforeEach(() => {
+  previousCommunityMode = process.env.COMMUNITY_MODE;
+  process.env.COMMUNITY_MODE = "false";
   tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "syed-db-test-"));
   dbPath = path.join(tempDir, "test.sqlite");
   db = getDb(dbPath);
@@ -30,6 +33,8 @@ beforeEach(() => {
 afterEach(() => {
   closeDatabase(dbPath);
   fs.rmSync(tempDir, { recursive: true, force: true });
+  if (previousCommunityMode === undefined) delete process.env.COMMUNITY_MODE;
+  else process.env.COMMUNITY_MODE = previousCommunityMode;
 });
 
 describe("relational database and repositories", () => {

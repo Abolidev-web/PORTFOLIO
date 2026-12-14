@@ -1,40 +1,13 @@
-import type { Metadata } from "next";
 import Link from "next/link";
-import { BellRing, FileLock2, Fingerprint, FolderLock, Trash2 } from "lucide-react";
-import { InnerHero } from "@/components/layout/inner-hero";
-import { dictionaries, type DictionaryKey } from "@/lib/i18n/dictionaries";
-import { canonicalHref } from "@/lib/paths";
-import { getRequestPreferences } from "@/lib/server-preferences";
+import { LockKeyhole, ShieldCheck } from "lucide-react";
+import { PageIntro } from "@/components/community/page-intro";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const { locale } = await getRequestPreferences();
-  return { title: dictionaries[locale]["footer.privacy"], description: dictionaries[locale]["privacy.intro"], alternates: { canonical: canonicalHref("/privacy") } };
-}
+export const metadata = { title: "حریم خصوصی" };
 
-export default async function PrivacyPage() {
-  const { locale } = await getRequestPreferences();
-  const t = (key: DictionaryKey) => dictionaries[locale][key];
-  const items = [
-    { icon: FileLock2, title: t("privacy.dataTitle"), text: t("privacy.dataText") },
-    { icon: FolderLock, title: t("privacy.filesTitle"), text: t("privacy.filesText") },
-    { icon: Fingerprint, title: t("privacy.techTitle"), text: t("privacy.techText") },
-    { icon: BellRing, title: t("privacy.notifyTitle"), text: t("privacy.notifyText") },
-    { icon: Trash2, title: t("privacy.rightsTitle"), text: t("privacy.rightsText") },
-  ];
-  return (
-    <>
-      <InnerHero eyebrow={t("privacy.eyebrow")} title={t("privacy.title")} description={t("privacy.intro")} />
-      <section className="section section-tight-top">
-        <div className="container container-narrow privacy-list">
-          {items.map(({ icon: Icon, title, text }, index) => (
-            <article key={title} className="privacy-item surface-card" data-reveal>
-              <span className="service-icon"><Icon size={20} /></span>
-              <div><small className="mono">0{index + 1}</small><h2>{title}</h2><p>{text}</p></div>
-            </article>
-          ))}
-          <Link href="/#order" className="button button-primary">{t("action.startProject")}</Link>
-        </div>
-      </section>
-    </>
-  );
+export default function PrivacyPage() {
+  return <><PageIntro eyebrow="حریم خصوصی و امنیت" title="اطلاعات شما امانت است" description="توضیح روشن درباره داده‌هایی که در فرم‌های پایگاه ثبت می‌شوند و نحوه نمایش عمومی آن‌ها." breadcrumb="حریم خصوصی" /><section className="section privacy-section"><div className="container privacy-card">
+    <div className="privacy-card-header"><span><LockKeyhole size={23} /></span><div><h2>چه اطلاعاتی دریافت می‌شود؟</h2><p>این سیاست درباره فرم‌های همین پایگاه است.</p></div></div>
+    <div className="privacy-text"><h3>فرم تماس و همکاری</h3><p>نام، شماره تلفن یا ایمیل (حداقل یک راه تماس)، موضوع و متن پیام برای پاسخ‌گویی در پایگاه داخلی ثبت می‌شوند. اطلاعات تماس در صفحه‌های عمومی یا گزارش نذورات منتشر نمی‌شوند.</p><h3>درخواست هماهنگی نذر</h3><p>نام، شماره تماس، موضوع نذر و در صورت تمایل مبلغ پیشنهادی و توضیح تکمیلی برای پیگیری خصوصی ثبت می‌شوند. این فرم پرداخت نیست و هیچ شماره کارت، رمز، CVV2 یا اطلاعات بانکی نمی‌خواهد.</p><h3>نمایش نذورات</h3><p>فقط ردیف‌هایی که مدیر مالی برای انتشار تأیید کرده نمایش داده می‌شوند: مبلغ، موضوع، تاریخ و یادداشت عمومی. نام یا اطلاعات تماس اهداکننده در گزارش عمومی ثبت نمی‌شود.</p><h3>آمار بازدید</h3><p>برای شمارش بازدید، فقط مسیر صفحه و تاریخ روز نگهداری می‌شود؛ شناسه فردی یا IP در جدول آمار ثبت نمی‌شود. برای محدودکردن ارسال‌های ناخواسته، سرور یک کلید هش‌شده موقت برای کنترل نرخ درخواست نگه می‌دارد و IP خام در فرم‌ها ذخیره نمی‌شود.</p><h3>دسترسی و درخواست اصلاح یا حذف</h3><p>پیام‌ها و درخواست‌ها فقط برای مدیران دارای دسترسی مرتبط قابل مشاهده‌اند. برای درخواست اصلاح یا حذف داده، از <Link href="/contact">فرم تماس</Link> استفاده کنید. مدیران مجموعه مسئول بررسی و انجام درخواست هستند.</p></div>
+    <div className="privacy-note"><ShieldCheck size={17} /><span>برای امنیت پایگاه از نشست مدیران با کوکی HttpOnly و SameSite، محدودیت تلاش ورود و دسترسی مبتنی بر نقش استفاده می‌شود. استفاده از HTTPS در انتشار دامنه الزامی است.</span></div>
+  </div></section></>;
 }

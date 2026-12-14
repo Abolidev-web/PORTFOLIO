@@ -1,11 +1,11 @@
 import { getOrderById } from "@/lib/db/repositories";
-import { requireAdmin } from "@/lib/security/auth";
+import { requireCommunityPermission } from "@/lib/community/permissions";
 import { getUploadByStoredName, readUploadFile, safeContentDispositionFilename } from "@/lib/security/uploads";
 
 export const runtime = "nodejs";
 
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
-  const admin = await requireAdmin().catch(() => null);
+  const admin = await requireCommunityPermission("settings").catch(() => null);
   if (!admin) return new Response("Unauthorized", { status: 401 });
   const id = Number((await params).id);
   if (!Number.isInteger(id) || id <= 0) return new Response("Invalid id", { status: 400 });

@@ -1,6 +1,7 @@
 import { createHash, randomInt, randomBytes } from "node:crypto";
 import { getDb, type SqliteDatabase } from "./connection";
 import { defaultSettings } from "./seed";
+import { AppError } from "@/lib/errors";
 import type {
   Faq,
   HomeData,
@@ -559,7 +560,11 @@ export function logAudit(
 }
 
 export function hashIp(ip: string) {
+  const salt = process.env.IP_HASH_SALT?.trim() || "";
+  if (process.env.NODE_ENV === "production" && (salt.length < 32 || salt.startsWith("replace-"))) {
+    throw new AppError(503, "IP_HASH_SALT must be configured with an independent random secret before accepting public requests.", "IP_HASH_NOT_CONFIGURED");
+  }
   return createHash("sha256")
-    .update(`${process.env.IP_HASH_SALT || process.env.SESSION_SECRET || "local-ip-salt"}:${ip}`)
+    .update(`${salt || process.env.SESSION_SECRET || "local-ip-salt"}:${ip}`)
     .digest("hex");
 }

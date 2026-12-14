@@ -1,148 +1,97 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import {
-  ArrowUpLeft,
-  ArrowUpRight,
-  FileText,
-  Languages,
-  Menu,
-  Moon,
-  Radar,
-  Search,
-  Sun,
-  X,
-} from "lucide-react";
-import { useApp } from "@/components/providers/app-provider";
-import { BrandMark } from "@/components/ui/brand-mark";
-import type { DictionaryKey } from "@/lib/i18n/dictionaries";
+import { usePathname, useRouter } from "next/navigation";
+import { Menu, Search, X, Sparkles } from "lucide-react";
+import { useEffect, useState, type FormEvent } from "react";
 import { cx } from "@/lib/utils";
 
-const primaryLinks: Array<{ key: DictionaryKey; href: string }> = [
-  { key: "nav.about", href: "/#about" },
-  { key: "nav.services", href: "/#services" },
-  { key: "nav.work", href: "/work" },
-  { key: "nav.pricing", href: "/#pricing" },
-  { key: "nav.blog", href: "/blog" },
-  { key: "nav.contact", href: "/#contact" },
+const navigation = [
+  { label: "خانه", href: "/", exact: true },
+  { label: "درباره حسینیه", href: "/about" },
+  { label: "تاریخچه", href: "/history" },
+  { label: "مراسم", href: "/events" },
+  { label: "اخبار و اطلاعیه‌ها", href: "/announcements" },
+  { label: "گالری", href: "/gallery" },
 ];
 
 export function SiteHeader() {
-  const { t, locale, theme, toggleLocale, toggleTheme, setSearchOpen } = useApp();
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-  const progress = useRef<HTMLSpanElement>(null);
+  const [open, setOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [query, setQuery] = useState("");
   const pathname = usePathname();
+  const router = useRouter();
 
   useEffect(() => {
-    const onScroll = () => {
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      setScrolled(window.scrollY > 24);
-      if (progress.current) progress.current.style.transform = `scaleX(${max > 0 ? Math.max(0, Math.min(1, window.scrollY / max)) : 0})`;
-    };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  useEffect(() => {
-    if (!menuOpen) return;
+    if (!open && !searchOpen) return;
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setMenuOpen(false);
+      if (event.key === "Escape") { setOpen(false); setSearchOpen(false); }
     };
     window.addEventListener("keydown", onKey);
-    return () => {
-      document.body.style.overflow = previous;
-      window.removeEventListener("keydown", onKey);
-    };
-  }, [menuOpen]);
+    return () => { document.body.style.overflow = previous; window.removeEventListener("keydown", onKey); };
+  }, [open, searchOpen]);
 
-  const Arrow = locale === "fa" ? ArrowUpLeft : ArrowUpRight;
+  function search(event: FormEvent) {
+    event.preventDefault();
+    const trimmed = query.trim();
+    if (!trimmed) return;
+    setSearchOpen(false);
+    router.push(`/search?q=${encodeURIComponent(trimmed)}`);
+  }
 
   return (
     <>
-      <div className="scroll-progress" aria-hidden="true">
-        <span ref={progress} />
+      <a className="skip-link" href="#main-content">پرش به محتوای اصلی</a>
+      <div className="top-ribbon">
+        <div className="container ribbon-inner">
+          <span className="ribbon-mark" aria-hidden="true">✦</span>
+          <span>بسم الله الرحمن الرحیم</span>
+          <span className="ribbon-separator" aria-hidden="true">·</span>
+          <span>خانه‌ی ارادت، خدمت و همدلی</span>
+          <span className="ribbon-year">تأسیس ۱۳۲۰</span>
+        </div>
       </div>
-      <header className={cx("site-header-wrap", scrolled && "is-scrolled")}>
-        <div className="site-header container">
-          <Link href="/" className="brand-link" aria-label="SYED ABOLFAZL — Home" onClick={() => setMenuOpen(false)}>
-            <BrandMark />
+      <header className="site-header">
+        <div className="container header-inner">
+          <Link className="site-brand" href="/" onClick={() => { setOpen(false); setSearchOpen(false); }} aria-label="حسینیه حضرت موسی بن جعفر (ع)، خانه">
+            <span className="brand-seal"><Image src="/images/hosseiniyeh-seal.jpg" alt="نشان تاریخی حسینیه حضرت موسی بن جعفر (ع)" width={64} height={64} priority /></span>
+            <span className="brand-copy"><strong>حسینیه حضرت موسی بن جعفر <span>(ع)</span></strong><small>روستای سیوجان · هیئت و مؤسسه</small></span>
           </Link>
-
-          <nav className="desktop-nav" aria-label={t("nav.menu")}>
-            {primaryLinks.map((item) => {
-              const active = item.href === "/work" ? pathname.startsWith("/work") : item.href === "/blog" ? pathname.startsWith("/blog") : false;
-              return (
-                <Link key={item.key} href={item.href} className={cx("nav-link", active && "is-active")}>
-                  {t(item.key)}
-                </Link>
-              );
+          <nav className="desktop-nav" aria-label="ناوبری اصلی">
+            {navigation.map((item) => {
+              const active = item.exact ? pathname === "/" : pathname === item.href || pathname.startsWith(`${item.href}/`);
+              return <Link key={item.href} href={item.href} onClick={() => { setOpen(false); setSearchOpen(false); }} className={cx("nav-link", active && "active")} aria-current={active ? "page" : undefined}>{item.label}</Link>;
             })}
           </nav>
-
           <div className="header-actions">
-            <button type="button" className="header-icon-button search-trigger" onClick={() => setSearchOpen(true)} aria-label={t("nav.search")} title={`${t("nav.search")} (Ctrl/⌘ K)`}>
-              <Search size={18} />
-              <kbd>⌘K</kbd>
-            </button>
-            <button type="button" className="header-text-button language-button" onClick={toggleLocale} aria-label={locale === "fa" ? "Switch to English" : "تغییر زبان به فارسی"}>
-              <Languages size={16} />
-              <span>{t("nav.switchLanguage")}</span>
-            </button>
-            <button type="button" className="header-icon-button theme-button" onClick={toggleTheme} aria-label={t("nav.toggleTheme")} title={t("nav.toggleTheme")}>
-              {theme === "dark" ? <Sun size={17} /> : <Moon size={17} />}
-            </button>
-            <Link href="/#order" className="button button-primary button-sm header-cta">
-              <span>{t("action.startProject")}</span>
-              <Arrow size={15} />
-            </Link>
-            <button
-              type="button"
-              className="header-icon-button mobile-menu-button"
-              aria-expanded={menuOpen}
-              aria-controls="mobile-navigation"
-              aria-label={menuOpen ? t("nav.closeMenu") : t("nav.menu")}
-              onClick={() => setMenuOpen((open) => !open)}
-            >
-              {menuOpen ? <X size={20} /> : <Menu size={20} />}
-            </button>
+            <button type="button" className="search-button" aria-label="جست‌وجو در پایگاه" onClick={() => setSearchOpen(true)}><Search size={18} /><span>جست‌وجو</span></button>
+            <Link href="/donations" onClick={() => { setOpen(false); setSearchOpen(false); }} className="header-donate"><span>نذورات</span><Sparkles size={15} /></Link>
+            <button type="button" className="mobile-menu-toggle" aria-expanded={open} aria-controls="mobile-nav" aria-label={open ? "بستن منو" : "بازکردن منو"} onClick={() => setOpen((value) => !value)}>{open ? <X size={22} /> : <Menu size={22} />}</button>
           </div>
         </div>
       </header>
-
-      <div id="mobile-navigation" className={cx("mobile-nav-overlay", menuOpen && "is-open")} aria-hidden={!menuOpen}>
-        <div className="mobile-nav-panel">
-          <p className="eyebrow"><span />SYED ABOLFAZL</p>
-          <nav aria-label={t("nav.menu")}>
-            {primaryLinks.map((item, index) => (
-              <Link key={item.key} href={item.href} onClick={() => setMenuOpen(false)} tabIndex={menuOpen ? 0 : -1}>
-                <span className="mono">0{index + 1}</span>
-                <strong>{t(item.key)}</strong>
-                <Arrow size={18} />
-              </Link>
-            ))}
-          </nav>
-          <div className="mobile-nav-secondary">
-            <Link href="/track" onClick={() => setMenuOpen(false)} tabIndex={menuOpen ? 0 : -1}>
-              <Radar size={17} />{t("nav.track")}
-            </Link>
-            <Link href="/resume" onClick={() => setMenuOpen(false)} tabIndex={menuOpen ? 0 : -1}>
-              <FileText size={17} />{t("nav.resume")}
-            </Link>
-            <button type="button" onClick={() => { setMenuOpen(false); setSearchOpen(true); }} tabIndex={menuOpen ? 0 : -1}>
-              <Search size={17} />{t("nav.search")}
-            </button>
-          </div>
-          <Link href="/#order" className="button button-primary button-block" onClick={() => setMenuOpen(false)} tabIndex={menuOpen ? 0 : -1}>
-            {t("action.startProject")}<Arrow size={17} />
-          </Link>
-        </div>
+      {open && <button className="mobile-scrim" type="button" aria-label="بستن منو" onClick={() => setOpen(false)} />}
+      <div id="mobile-nav" className={cx("mobile-nav", open && "is-open")} aria-hidden={!open}>
+        <div className="mobile-nav-heading"><span>فهرست پایگاه</span><small>حسینیه حضرت موسی بن جعفر (ع)</small></div>
+        <nav aria-label="ناوبری همراه">
+          {navigation.map((item, index) => <Link key={item.href} href={item.href} tabIndex={open ? 0 : -1} onClick={() => { setOpen(false); setSearchOpen(false); }}><span className="mobile-index">{new Intl.NumberFormat("fa-IR", { minimumIntegerDigits: 2, useGrouping: false }).format(index + 1)}</span><strong>{item.label}</strong><span aria-hidden="true">↗</span></Link>)}
+          <Link href="/calendar" tabIndex={open ? 0 : -1} onClick={() => setOpen(false)}><span className="mobile-index">۰۷</span><strong>تقویم مذهبی</strong><span aria-hidden="true">↗</span></Link>
+          <Link href="/archive" tabIndex={open ? 0 : -1} onClick={() => setOpen(false)}><span className="mobile-index">۰۸</span><strong>آرشیو رسانه</strong><span aria-hidden="true">↗</span></Link>
+          <Link href="/live" tabIndex={open ? 0 : -1} onClick={() => setOpen(false)}><span className="mobile-index">۰۹</span><strong>پخش زنده</strong><span aria-hidden="true">↗</span></Link>
+          <Link href="/contact" tabIndex={open ? 0 : -1} onClick={() => setOpen(false)}><span className="mobile-index">۱۰</span><strong>تماس و همکاری</strong><span aria-hidden="true">↗</span></Link>
+        </nav>
+        <Link className="mobile-nazr" href="/donations" tabIndex={open ? 0 : -1} onClick={() => setOpen(false)}>اطلاعات نذورات <span>←</span></Link>
       </div>
+      {searchOpen && <div className="search-backdrop" role="presentation" onClick={(event) => { if (event.target === event.currentTarget) setSearchOpen(false); }}>
+        <div className="search-panel" role="dialog" aria-modal="true" aria-labelledby="site-search-title">
+          <div className="search-panel-title"><span id="site-search-title">جست‌وجو در پایگاه</span><button type="button" aria-label="بستن جست‌وجو" onClick={() => setSearchOpen(false)}><X size={19} /></button></div>
+          <form onSubmit={search} className="site-search-form"><Search size={18} /><input autoFocus value={query} onChange={(event) => setQuery(event.target.value)} placeholder="عنوان مراسم، اطلاعیه یا رسانه…" aria-label="عبارت جست‌وجو" /><button type="submit" disabled={!query.trim()}>جست‌وجو</button></form>
+          <p>جست‌وجو فقط در محتوای منتشرشده انجام می‌شود.</p>
+        </div>
+      </div>}
     </>
   );
 }

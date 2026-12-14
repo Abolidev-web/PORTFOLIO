@@ -18,7 +18,8 @@ const securityHeaders = [
       "default-src 'self'",
       "script-src 'self' 'unsafe-inline'",
       "style-src 'self' 'unsafe-inline'",
-      "img-src 'self' data: blob:",
+      "img-src 'self' data: blob: https:",
+      "media-src 'self' blob: https:",
       "font-src 'self' data:",
       "connect-src 'self'",
       "frame-ancestors 'none'",
@@ -36,6 +37,7 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  agentRules: false,
   serverExternalPackages: ["better-sqlite3"],
   ...(isStaticExport
     ? {
@@ -49,6 +51,7 @@ const nextConfig: NextConfig = {
           serverActions: {
             bodySizeLimit: "9mb",
           },
+          agentUpgrade: false,
         },
         async headers() {
           return [

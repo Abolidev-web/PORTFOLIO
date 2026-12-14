@@ -6,7 +6,7 @@ import type { AdminUser } from "@/lib/db/types";
 import { AppError } from "@/lib/errors";
 import { hashPassword, validateAdminPassword, verifyPassword } from "./password";
 
-export const SESSION_COOKIE = "syed_admin_session";
+export const SESSION_COOKIE = "hosseiniyeh_admin_session";
 const SESSION_SECONDS = 60 * 60 * 8;
 
 interface AdminRow {
@@ -60,7 +60,10 @@ export async function createAdminAccount(
   const result = db
     .prepare("INSERT INTO admins (email, name, password_hash) VALUES (?, ?, ?)")
     .run(normalizedEmail, name.trim() || "Administrator", passwordHash);
-  return { id: Number(result.lastInsertRowid), email: normalizedEmail, name: name.trim() || "Administrator" };
+  const id = Number(result.lastInsertRowid);
+  const role = adminCount(db) === 1 ? "owner" : "editor";
+  db.prepare("INSERT OR IGNORE INTO community_admin_roles (admin_id, role) VALUES (?, ?)").run(id, role);
+  return { id, email: normalizedEmail, name: name.trim() || "Administrator" };
 }
 
 export async function authenticateAdmin(email: string, password: string, db: SqliteDatabase = getDb()) {
@@ -88,8 +91,8 @@ export async function issueSession(
     .setSubject(String(admin.id))
     .setJti(jti)
     .setIssuedAt()
-    .setIssuer("syed-portfolio")
-    .setAudience("syed-admin")
+    .setIssuer("hosseiniyeh-siojan")
+    .setAudience("hosseiniyeh-admin")
     .setExpirationTime(expiresAt)
     .sign(secretKey());
 
@@ -103,8 +106,8 @@ export async function issueSession(
 export async function verifySession(token: string, db: SqliteDatabase = getDb()): Promise<AdminUser | null> {
   try {
     const { payload } = await jwtVerify(token, secretKey(), {
-      issuer: "syed-portfolio",
-      audience: "syed-admin",
+      issuer: "hosseiniyeh-siojan",
+      audience: "hosseiniyeh-admin",
       algorithms: ["HS256"],
     });
     if (!payload.jti || !payload.sub) return null;
